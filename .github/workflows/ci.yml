@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    # GitHub's Mac machines expose no usable Apple GPU, so tests marked `gpu`
+    # are skipped here and run locally with `ftbench selftest` before merging.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --frozen
+      - name: Format
+        run: uv run --frozen ruff format --check
+      - name: Lint
+        run: uv run --frozen ruff check
+      - name: Types
+        run: uv run --frozen mypy
+      - name: Tests
+        run: uv run --frozen pytest -m "not gpu"
