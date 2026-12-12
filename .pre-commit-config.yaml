@@ -1,0 +1,27 @@
+# Checks run before every commit. They use the project's own tool versions
+# (from uv.lock) through `uv run`, so hooks and CI never disagree.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format
+        language: system
+        types: [python]
+      - id: ruff-lint
+        name: ruff lint
+        entry: uv run --frozen ruff check --fix
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: uv run --frozen mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: fast-tests
+        name: fast tests
+        entry: uv run --frozen pytest -q -m "not gpu and not slow"
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
