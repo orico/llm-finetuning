@@ -6,4 +6,4 @@
 #   scripts/sync-deps.sh
 set -eu
 . "$(dirname "$0")/dev-env.sh"
-uv sync --frozen --inexact --no-install-project --all-groups
+env -u UV_NO_SYNC uv sync --frozen --inexact --no-install-project --all-groups

@@ -5,6 +5,22 @@ description = "Compare LLM fine-tuning methods on one small model and one task, 
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "accelerate>=1.16",
+  "datasets>=5.2",
+  "lm-eval[hf]>=0.4.13",
+  "mlflow>=3.18.1",
+  "mlx>=0.32.5 ; sys_platform == 'darwin'",
+  "mlx-lm>=0.32.2 ; sys_platform == 'darwin'",
+  "pandas>=3.1",
+  "peft>=0.22.0",
+  "psutil>=7.2",
+  "pyarrow>=26",
+  "pydantic>=2.14",
+  "pydantic-settings>=2.8",
+  "pyyaml>=6",
+  "torch>=2.15",
+  "transformers>=5.27.1",
+  "trl>=1.20.0",
   "typer>=0.15",
 ]
 

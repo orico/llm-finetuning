@@ -15,7 +15,7 @@ The `.venv` finds ftbench's code through one file, `ftbench.pth`, which must alw
 |---|---|
 | `dev-env.sh` sets `UV_PROJECT_ENVIRONMENT` | uv uses the main checkout's `.venv` |
 | `dev-env.sh` sets `UV_NO_SYNC=1` | `uv run` and `uv add` never install anything, so they never touch `ftbench.pth` |
-| `dev-env.sh` sets `UV_NO_INSTALL_PROJECT=1` | An accidental `uv sync` uninstalls ftbench instead of repointing it, so the mistake is loud; `uv sync` in the main checkout (without `dev-env.sh`) repairs it |
+| Never run plain `uv sync` in a worktree | It ignores `UV_NO_SYNC` and repoints `ftbench.pth`; if it happens, `uv sync` in the main checkout repairs it, and runs refuse to start meanwhile (see below). uv does not allow `UV_NO_INSTALL_PROJECT` together with `UV_NO_SYNC`, so this cannot be blocked by a setting |
 | `dev-env.sh` sets `PYTHONPATH=<this checkout>/src` | `uv run ftbench …` runs this checkout's code |
 | pytest's `pythonpath = ["src"]` | Tests always import the code of the checkout they run in |
 | pre-commit hooks use `uv run --frozen --no-sync` | Commits never touch `ftbench.pth` |
