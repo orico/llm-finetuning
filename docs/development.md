@@ -5,11 +5,23 @@
 There is one `pyproject.toml`, one `uv.lock` and one `.venv`, in the main checkout (`~/Projects/llm-finetuneing`). Worktrees use the same `.venv`:
 
 ```sh
-. scripts/dev-env.sh   # sets UV_PROJECT_ENVIRONMENT to the main checkout's .venv
-uv sync
+. scripts/dev-env.sh     # in every shell, in a worktree or the main checkout
+scripts/sync-deps.sh     # after pulling or changing dependencies
 ```
 
-While a worktree is in use, the editable install points at it. After a merge, run `uv sync` in the main checkout to point it back.
+The `.venv` finds ftbench's code through one file, `ftbench.pth`, which must always point at the main checkout. Runs started by the governor use it, so if it pointed at a worktree they would quietly run unmerged code. A plain `uv sync` or `uv run` inside a worktree would rewrite that file. So:
+
+| Setting or rule | What it does |
+|---|---|
+| `dev-env.sh` sets `UV_PROJECT_ENVIRONMENT` | uv uses the main checkout's `.venv` |
+| `dev-env.sh` sets `UV_NO_SYNC=1` | `uv run` and `uv add` never install anything, so they never touch `ftbench.pth` |
+| `dev-env.sh` sets `UV_NO_INSTALL_PROJECT=1` | An accidental `uv sync` uninstalls ftbench instead of repointing it, so the mistake is loud; `uv sync` in the main checkout (without `dev-env.sh`) repairs it |
+| `dev-env.sh` sets `PYTHONPATH=<this checkout>/src` | `uv run ftbench …` runs this checkout's code |
+| pytest's `pythonpath = ["src"]` | Tests always import the code of the checkout they run in |
+| pre-commit hooks use `uv run --frozen --no-sync` | Commits never touch `ftbench.pth` |
+| Changing dependencies | `uv add <package>` (edits `pyproject.toml` and `uv.lock` only), then `scripts/sync-deps.sh` (installs without touching ftbench) |
+
+Each run also records where its code was imported from and refuses to start if that is not the checkout whose commit it records.
 
 ## One change, one worktree, one pull request
 
@@ -23,7 +35,7 @@ git -C ~/Projects/llm-finetuneing worktree add -b <branch> /tmp/worktrees/llm-fi
 | While working | Commit and push often (`/tmp` is emptied when the Mac restarts) |
 | Pull request | Closes its GitHub issue; fills in the checklist in the template |
 | Merge | When CI is green, the local GPU tests pass and there are no conflicts: `gh pr merge <n> --merge` |
-| After merge | `git worktree remove …`, `git branch -d …`, `git -C ~/Projects/llm-finetuneing pull`, `uv sync` |
+| After merge | `git worktree remove …`, `git branch -d …`, `git -C ~/Projects/llm-finetuneing pull`, then `uv sync` in the main checkout (without `dev-env.sh`) |
 
 ## Checks
 

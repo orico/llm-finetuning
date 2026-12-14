@@ -36,6 +36,8 @@ files = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Tests import the code of the checkout they run in, never what the shared .venv points at.
+pythonpath = ["src"]
 addopts = "-ra --strict-markers"
 markers = [
   "gpu: needs the Apple GPU (MPS or MLX); skipped on CI, run locally with `ftbench selftest`",
