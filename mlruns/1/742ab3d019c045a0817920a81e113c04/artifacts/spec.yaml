@@ -1,0 +1,8 @@
+depends_on: []
+experiment: test
+kind: plumbing-check
+name: job
+params:
+  a:
+    b: 1
+seed: 0

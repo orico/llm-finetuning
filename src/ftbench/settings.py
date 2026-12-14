@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     mlflow_request_timeout_s: float = Field(
         default=5.0, description="Timeout of one request to the MLflow server."
     )
+    mlflow_request_retries: int = Field(
+        default=0,
+        description="Retries of a failed MLflow request; 0 so a run never waits on a down server.",
+    )
 
     @property
     def data_dir(self) -> Path:

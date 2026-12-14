@@ -1,0 +1,7 @@
+depends_on: []
+experiment: test
+kind: plumbing-check
+name: check
+params:
+  steps: 3
+seed: 0
