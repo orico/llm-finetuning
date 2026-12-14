@@ -10,6 +10,7 @@
 # quietly use unmerged code. Never run plain `uv sync` in a worktree. So:
 #   UV_NO_SYNC=1             `uv run` and `uv add` never sync (never touch ftbench.pth)
 #   PYTHONPATH=<this>/src    this checkout's code is imported first
+#   FTBENCH_ENV_FILE         secrets come from the main checkout's .env (worktrees have none)
 # To change dependencies from a worktree: `uv add <pkg>` (only edits pyproject and
 # uv.lock here), then `scripts/sync-deps.sh`.
 #
@@ -20,4 +21,5 @@ HERE="$(git rev-parse --show-toplevel)"
 export UV_PROJECT_ENVIRONMENT="$MAIN/.venv"
 export UV_NO_SYNC=1
 export PYTHONPATH="$HERE/src"
+export FTBENCH_ENV_FILE="$MAIN/.env"
 echo "uv environment: $UV_PROJECT_ENVIRONMENT; code imported from: $PYTHONPATH"
