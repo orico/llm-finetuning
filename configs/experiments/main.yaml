@@ -39,7 +39,7 @@ jobs:
     params: {list_labels: false, training: {signal: kto, weights: lora}}
   - name: dpo
     depends_on: [lora]
-    params: {list_labels: false, training: {signal: dpo, weights: lora, start_from: lora, spare_messages: 1000}}
+    params: {list_labels: false, training: {signal: dpo, weights: lora, start_from: lora, spare_messages: 1000, learning_rate: 5.0e-6}}  # decision 0008
   - name: grpo
     depends_on: [lora]
-    params: {list_labels: false, training: {signal: grpo, weights: lora, start_from: lora, spare_messages: 300, epochs: 1}}
+    params: {list_labels: false, training: {signal: grpo, weights: lora, start_from: lora, spare_messages: 300, epochs: 1, learning_rate: 1.0e-5}}  # decision 0008
