@@ -8,6 +8,7 @@ from typing import Any
 
 import pandas as pd
 
+from ftbench.comparison import significance_markdown
 from ftbench.config import load_experiment
 from ftbench.evaluation import Z_95, Scores, reparse, score
 from ftbench.runner import MissingInputError, latest_finished_run
@@ -29,8 +30,10 @@ class Row:
     run_id: str
     folder: Path
     result: dict[str, Any]
+    answers: pd.DataFrame
+    """The run's saved test answers, read again by the current answer reader."""
     scores: Scores
-    """Test scores from the run's saved answers, read by the current answer reader."""
+    """Test scores from ``answers``."""
 
     @property
     def accuracy(self) -> float:
@@ -56,6 +59,7 @@ def latest_results(
         except MissingInputError:
             continue
         training = spec.params.get("training") or {}
+        answers = reparse(pd.read_parquet(folder.predictions_file), parse)
         rows.append(
             Row(
                 name=spec.name,
@@ -64,7 +68,8 @@ def latest_results(
                 run_id=folder.run_id,
                 folder=folder.path,
                 result=atomic.read_json(folder.result_file),
-                scores=score(reparse(pd.read_parquet(folder.predictions_file), parse)),
+                answers=answers,
+                scores=score(answers),
             )
         )
     return rows
@@ -159,7 +164,11 @@ def build_report(
     table, figure = out_dir / f"{experiment}.md", out_dir / "figures" / f"{experiment}.png"
     out_dir.mkdir(parents=True, exist_ok=True)
     atomic.write_text(
-        table, f"# Results: {experiment}\n\n![chart](figures/{experiment}.png)\n\n" + markdown(rows)
+        table,
+        f"# Results: {experiment}\n\n![chart](figures/{experiment}.png)\n\n"
+        + markdown(rows)
+        + "\n## Which differences are real\n\n"
+        + significance_markdown(rows),
     )
     chart(rows, figure)
     return table, figure

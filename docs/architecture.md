@@ -49,5 +49,7 @@ flowchart LR
 | `stopping` | The polite stop: SIGTERM sets a flag that jobs check at safe points | `stop_requested()`, `raise_if_stop_requested()` | built |
 | `reproduce` | Rerun any job from its saved spec after checking the code; compare scores within noise bands | `reproduce()`, `compare_results()` | built |
 | `report` | Results table and chart from the newest finished run of each method, scored again from saved answers | `build_report(runs_dir, experiment_file, out_dir, parse)` | built |
+| `comparison` | Which methods differ from LoRA and from the untrained model beyond chance, as a table with traffic lights | `compare_with(rows, reference)`, `significance_markdown(rows)` | built |
+| `significance` | Paired tests for two methods on the same test messages: McNemar's exact test, paired bootstrap, Holm's correction | `mcnemar_exact()`, `paired_bootstrap()`, `holm()` | built |
 
 Details: [governor.md](governor.md), [reproducibility.md](reproducibility.md).

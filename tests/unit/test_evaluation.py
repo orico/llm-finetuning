@@ -3,7 +3,13 @@ import math
 import pandas as pd
 import pytest
 
-from ftbench.evaluation import forgetting_samples, macro_f1, noise_band, predictions_table, score
+from ftbench.evaluation import (
+    forgetting_samples,
+    macro_scores,
+    noise_band,
+    predictions_table,
+    score,
+)
 from ftbench.jobs.method import pick_shots
 from ftbench.tasks import Example, ParsedAnswer
 
@@ -12,11 +18,15 @@ def test_noise_band_at_half_on_a_thousand() -> None:
     assert noise_band(0.5, 1000) == pytest.approx(0.031, abs=0.0005)
 
 
-def test_macro_f1_averages_per_label_scores_and_counts_unreadable_as_wrong() -> None:
+def test_macro_scores_average_per_label_and_count_unreadable_against_recall() -> None:
     truth = ["a", "a", "b", "b"]
     predicted: list[str | None] = ["a", None, "b", "a"]
-    # a: precision 1/2, recall 1/2 -> 0.5; b: precision 1, recall 1/2 -> 2/3
-    assert macro_f1(truth, predicted) == pytest.approx((0.5 + 2 / 3) / 2)
+    # a: precision 1/2, recall 1/2 -> F1 0.5; b: precision 1, recall 1/2 -> F1 2/3
+    macro = macro_scores(truth, predicted)
+
+    assert macro.precision == pytest.approx((0.5 + 1) / 2)
+    assert macro.recall == pytest.approx((0.5 + 0.5) / 2)
+    assert macro.f1 == pytest.approx((0.5 + 2 / 3) / 2)
 
 
 def test_score_reads_the_predictions_table() -> None:
