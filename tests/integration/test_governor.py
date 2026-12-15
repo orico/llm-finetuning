@@ -50,6 +50,7 @@ def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Settin
         "FTBENCH_CPU_WINDOW_S": "0.5",
         "FTBENCH_CPU_OVER_LIMIT_S": "0.5",
         "FTBENCH_STOP_GRACE_S": "20",
+        "FTBENCH_MEMORY_RETRY_S": "0.5",
     }.items():
         monkeypatch.setenv(name, value)
     get_settings.cache_clear()
@@ -145,6 +146,7 @@ def test_low_memory_stops_the_job_which_resumes_from_its_saved_step(
     assert governor.queue.get(job_id).attempts == 1, (
         "a requested stop does not count as a failed start"
     )
+    assert governor.queue.get(job_id).memory_stops == 1
 
 
 def test_a_killed_job_is_started_again_and_resumes(governor: Governor) -> None:
