@@ -17,8 +17,8 @@ The main experiment has 15 runs: 2 baselines without training, 7 ways of choosin
 |---|---|
 | Repository, tooling, CI, docs | done |
 | Run folders, tracking (MLflow), settings, jobs interface, GPU checks of every library | done |
-| Governor (background run supervisor) | next |
-| Data, task, scoring | planned |
+| Governor (background run supervisor) | done |
+| Data, task, scoring | next |
 | The 15 runs | planned |
 
 Progress and decisions are logged in [WORKLOG.md](WORKLOG.md); work items are GitHub issues under the "Main experiment" milestone.
@@ -70,9 +70,9 @@ The Hugging Face account behind the token must have accepted the Gemma terms on 
 | `ftbench mlflow up` / `down` / `status` | Start, stop or inspect the local MLflow run viewer at http://127.0.0.1:5050 | `ftbench mlflow up` | available |
 | `ftbench mlflow sync` | Send every finished run MLflow is missing (for example, runs made while it was down) | `ftbench mlflow sync` | available |
 | `ftbench data fetch` | Download all datasets used, save splits | `ftbench data fetch` | planned |
-| `ftbench submit <experiment.yaml>` | Queue an experiment's runs for the governor | `ftbench submit configs/experiments/main.yaml` | planned |
-| `ftbench governor start/stop/status/pause/resume` | Control the background run supervisor | `ftbench governor start` | planned |
-| `ftbench status`, `logs`, `freeze`, `thaw`, `cancel` | Watch and control runs | `ftbench status` | planned |
+| `ftbench submit <experiment.yaml>` | Queue an experiment's jobs for the governor (`--job` to pick some); returns at once | `ftbench submit configs/experiments/check.yaml` | available |
+| `ftbench governor start/stop/status/pause/resume` | Control the governor, the background program that starts jobs within the Mac's limits (whole-Mac CPU under 80%, memory, disk) | `ftbench governor start` | available |
+| `ftbench status`, `logs`, `freeze`, `thaw`, `cancel` | Watch and control jobs by their number in `ftbench status` (or `all`) | `ftbench logs 3 --follow` | available |
 | `ftbench reproduce <run-id>` / `compare <a> <b>` | Rerun any job from its saved record and compare | `ftbench reproduce <run-id>` | planned |
 | `ftbench report <experiment>` | Results table and chart | `ftbench report main` | planned |
 

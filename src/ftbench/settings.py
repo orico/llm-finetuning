@@ -49,6 +49,42 @@ class Settings(BaseSettings):
         description="Retries of a failed MLflow request; 0 so a run never waits on a down server.",
     )
 
+    # Governor: the background program that starts and limits jobs.
+    cpu_limit_percent: float = Field(
+        default=80.0, description="Whole-Mac CPU use (all programs) above which jobs are frozen."
+    )
+    cpu_resume_percent: float = Field(
+        default=70.0,
+        description="Whole-Mac CPU use below which frozen jobs are thawed and new ones start.",
+    )
+    cpu_window_s: float = Field(default=10.0, description="CPU use is averaged over this window.")
+    cpu_over_limit_s: float = Field(
+        default=30.0, description="How long CPU must stay above the limit before a freeze."
+    )
+    memory_floor_gb: float = Field(
+        default=4.0, description="Free memory always kept; below it the newest job is stopped."
+    )
+    default_job_memory_gb: float = Field(
+        default=6.0, description="Expected peak memory of a job never measured before."
+    )
+    memory_margin: float = Field(
+        default=1.2, description="Measured peak memory is multiplied by this when planning."
+    )
+    disk_floor_gb: float = Field(
+        default=5.0, description="Free disk always kept; below it every job is frozen."
+    )
+    default_job_disk_gb: float = Field(default=2.0, description="Expected output of a job.")
+    max_gpu_jobs: int = Field(default=1, description="GPU jobs allowed at once.")
+    max_cpu_jobs: int = Field(default=2, description="CPU jobs allowed at once.")
+    max_attempts: int = Field(default=3, description="Starts of a job before it counts as failed.")
+    threads_per_job: int = Field(
+        default=4, description="CPU threads each job may use (8 of 10 cores for 2 jobs)."
+    )
+    tick_s: float = Field(default=2.0, description="Seconds between governor checks.")
+    stop_grace_s: float = Field(
+        default=120.0, description="Seconds a stopped job gets to save before it is killed."
+    )
+
     @property
     def data_dir(self) -> Path:
         return self.home / "data"
@@ -64,6 +100,10 @@ class Settings(BaseSettings):
     @property
     def mlflow_dir(self) -> Path:
         return self.store_dir / "mlflow"
+
+    @property
+    def governor_dir(self) -> Path:
+        return self.store_dir / "governor"
 
     @property
     def mlflow_uri(self) -> str:

@@ -1,4 +1,9 @@
-"""Run one job end to end: check the code, make its folder, record, execute, record the outcome."""
+"""Run one job: prepare its folder (code check, spec, provenance), then execute it.
+
+``prepare_run`` and ``execute_run`` are separate so the governor can make the
+folder before it starts the job's own process, which writes its console output
+there; ``run_job`` does both in the foreground.
+"""
 
 import traceback
 from dataclasses import dataclass
@@ -9,6 +14,7 @@ from ftbench.jobs import JobContext, build_job
 from ftbench.runs import RunFolder, RunState, atomic, make_run_id, utc_now
 from ftbench.runs.provenance import capture_provenance, check_code, code_root, read_code_state
 from ftbench.settings import Settings
+from ftbench.stopping import StopRequestedError
 from ftbench.tracking import build_tracker
 
 
@@ -21,8 +27,17 @@ class CodePolicy:
     allow_unmerged: bool = False
 
 
-def run_job(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFolder:
-    """Execute ``spec`` in a new run folder. Failures are recorded, then re-raised."""
+def _check(policy: CodePolicy) -> None:
+    check_code(
+        read_code_state(code_root()),
+        expected_root=policy.expected_root,
+        allow_dirty=policy.allow_dirty,
+        allow_unmerged=policy.allow_unmerged,
+    )
+
+
+def prepare_run(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFolder:
+    """Check the code, then make the run folder with its spec and provenance."""
     job = build_job(spec)
     state = read_code_state(code_root())
     check_code(
@@ -43,16 +58,42 @@ def run_job(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFolder:
             extra={"spec_hash": spec.spec_hash(), "resource_class": job.resource_class.value},
         ),
     )
+    return folder
+
+
+def policy_of(folder: RunFolder) -> CodePolicy:
+    """The code policy a prepared run was made under, for re-checking in its own process."""
+    code = atomic.read_json(folder.provenance_file)["code"]
+    return CodePolicy(
+        expected_root=Path(code["root"]),
+        allow_dirty=code["allowed"]["dirty"],
+        allow_unmerged=code["allowed"]["unmerged"],
+    )
+
+
+def execute_run(folder: RunFolder, settings: Settings) -> None:
+    """Run a prepared job in its folder. A stop request is recorded as stopped; other
+    failures as failed with the traceback, then re-raised. Running again resumes."""
+    _check(policy_of(folder))
+    spec = JobSpec.model_validate(folder.read_spec())
+    job = build_job(spec)
     tracker = build_tracker(folder, settings)
-    tracker.start(spec, run_id)
+    tracker.start(spec, folder.run_id)
     tracker.set_status(RunState.RUNNING)
     try:
         job.execute(JobContext(folder=folder, tracker=tracker, settings=settings))
+    except StopRequestedError:
+        tracker.set_status(RunState.STOPPED)
+        raise
     except BaseException as error:
-        state_after = (
-            RunState.CANCELLED if isinstance(error, KeyboardInterrupt) else RunState.FAILED
-        )
-        tracker.set_status(state_after, error=repr(error), traceback=traceback.format_exc())
+        final = RunState.CANCELLED if isinstance(error, KeyboardInterrupt) else RunState.FAILED
+        tracker.set_status(final, error=repr(error), traceback=traceback.format_exc())
         raise
     tracker.set_status(RunState.DONE)
+
+
+def run_job(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFolder:
+    """Prepare and execute ``spec`` in this process."""
+    folder = prepare_run(spec, settings, policy)
+    execute_run(folder, settings)
     return folder

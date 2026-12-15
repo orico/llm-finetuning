@@ -2,6 +2,39 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-15 — step 3, the governor
+
+**Changed** (pull request for issue #3)
+
+| Item | State |
+|---|---|
+| Governor: SQLite queue, pure decision rules, whole-Mac CPU, memory and disk sampling, per-job process groups with thread limits, freeze/thaw/stop/kill, loop with one-copy lock, detached launcher, keep-awake while jobs run | Built, with tests |
+| Runner split into prepare (governor) and execute (job process); polite stop recorded as `stopped` and resumed | Built |
+| Commands: `submit`, `status`, `logs`, `freeze`, `thaw`, `cancel`, `governor start/stop/status/pause/resume` | Built |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Governor tests with real job processes | 7 pass in 59 s | `pytest tests/integration/test_governor.py` |
+| All tests without the GPU | 60 pass in 134 s | `pytest -m "not gpu"` |
+| Memory the Mac had free while other agents worked | 10.0 GB of 24 GB | `psutil.virtual_memory()` |
+
+**Problems found and fixed**
+
+| Problem | Fix |
+|---|---|
+| SQLite refuses to switch to WAL mode inside a transaction | The queue sets it up on a plain connection |
+| `python -m ftbench.cli` did not run: the package had no `__main__.py` | Added |
+| The detached test waited forever on the real Mac: a never-measured job needs 6 GB plus the 4 GB floor, and 10.0 GB was free | The test sets small memory needs; real jobs get measured peaks after their first run |
+
+**Open**
+
+| Item | Next step |
+|---|---|
+| Do 2 GPU jobs at once finish sooner? | Measured in step 6 with real training |
+| With 10 GB free, a never-measured job (6 GB + 4 GB floor) only just fits | Watch on the first real runs; lower the 6 GB guess once peaks are measured |
+
 ## 2026-12-14 and 2026-12-15
 
 **Changed** (pull request for issue #2)

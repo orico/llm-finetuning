@@ -12,6 +12,8 @@ class RunState(StrEnum):
     """Where a job's process is. Queue states (queued, frozen) belong to the governor."""
 
     RUNNING = "running"
+    STOPPED = "stopped"
+    """Stopped on request after saving its progress; the governor may run it again."""
     DONE = "done"
     FAILED = "failed"
     CANCELLED = "cancelled"

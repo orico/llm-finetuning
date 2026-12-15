@@ -76,12 +76,26 @@ class MlflowTracker:
         return self.mlflow_run_id
 
     def start(self, spec: JobSpec, run_id: str) -> None:
+        """Open the MLflow run of this ftbench run: continue an unfinished one, else create it."""
         experiment = self.client.get_experiment_by_name(spec.experiment)
         experiment_id = (
             experiment.experiment_id
             if experiment is not None
             else self.client.create_experiment(spec.experiment)
         )
+        unfinished = [
+            run
+            for run in self.client.search_runs(
+                [experiment_id], filter_string=f"tags.`{RUN_ID_TAG}` = '{run_id}'"
+            )
+            if run.data.tags.get(COMPLETE_TAG) != "true"
+            and run.data.tags.get(SUPERSEDED_TAG) != "true"
+        ]
+        if unfinished:
+            self.mlflow_run_id = unfinished[0].info.run_id
+            self.client.update_run(self.mlflow_run_id, status="RUNNING")
+            self._logged_params = dict(unfinished[0].data.params)
+            return
         tags = {
             RUN_ID_TAG: run_id,
             "ftbench.kind": spec.kind,
@@ -115,6 +129,8 @@ class MlflowTracker:
             for key, value in details.items()
         ]
         self.client.log_batch(run, tags=tags)
+        if state is RunState.STOPPED:
+            self.client.set_terminated(run, status="KILLED")
         if state in FINAL_STATES:
             for name in SUMMARY_FILES:
                 path = self.folder.path / name
