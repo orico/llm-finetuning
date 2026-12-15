@@ -1,9 +1,11 @@
 name: CI
 
+# Runs only when started by hand, once at the end of the plan, to save the
+# account's limited CI minutes. Every check runs on the Mac before each merge
+# instead: the pre-push hook (fast tests) and `ftbench selftest` (GPU and slow).
+#   gh workflow run CI --repo orico/llm-finetuneing --ref main
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 # A newer push to the same branch or pull request cancels the older run.
 concurrency:

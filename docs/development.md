@@ -34,17 +34,17 @@ git -C ~/Projects/llm-finetuneing worktree add -b <branch> /tmp/worktrees/llm-fi
 |---|---|
 | While working | Commit and push often (`/tmp` is emptied when the Mac restarts) |
 | Pull request | Closes its GitHub issue; fills in the checklist in the template |
-| Merge | When CI is green, the local GPU tests pass and there are no conflicts: `gh pr merge <n> --merge` |
+| Merge | When the checks pass on this Mac (pre-push hook and `ftbench selftest`) and there are no conflicts: `gh pr merge <n> --merge`. CI does not run on pull requests (limited CI minutes); it is started by hand once at the end of the plan |
 | After merge | `git worktree remove …`, `git branch -d …`, `git -C ~/Projects/llm-finetuneing pull`, then `uv sync` in the main checkout (without `dev-env.sh`) |
 
 ## Checks
 
 | Check | Command | Where it runs |
 |---|---|---|
-| Format | `uv run ruff format --check` | pre-commit, CI |
-| Lint | `uv run ruff check` | pre-commit, CI |
-| Types | `uv run mypy` (strict) | pre-commit, CI |
-| Fast tests (no Apple GPU, not slow) | `uv run pytest -m "not gpu and not slow"` | pre-push, CI |
+| Format | `uv run ruff format --check` | pre-commit; CI at the end of the plan |
+| Lint | `uv run ruff check` | pre-commit; CI at the end of the plan |
+| Types | `uv run mypy` (strict) | pre-commit; CI at the end of the plan |
+| Fast tests (no Apple GPU, not slow) | `uv run pytest -m "not gpu and not slow"` | pre-push; CI at the end of the plan |
 | Tests that need the Apple GPU, and slow tests (a real MLflow server) | `uv run ftbench selftest` (about 5 minutes) | This Mac only, before merging; the pull request records the result. GitHub's Mac machines have no usable Apple GPU, and slow tests would only use up CI time |
 
 Heavy commands on this shared Mac run at low priority with capped threads, and only when the whole Mac is under 80% CPU: `top -l 2 -s 1` first, then `OMP_NUM_THREADS=4 taskpolicy -b uv run …`.

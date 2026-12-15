@@ -40,7 +40,7 @@ Newest entry first. Each entry: what changed, numbers measured, decisions, open 
 | lm-eval scores one question at a time by default | Batches of 16 |
 | The `.gitignore` rule `runs/` (meant for the output folder) also hid the code package `src/ftbench/runs/`, so it was never committed; CI caught it | Output-folder rules anchored to the project root (`/runs/` and so on) |
 | MLflow tests without a server wrote run files into `./mlruns` in the worktree | Tests give their experiment a location in the temporary folder; `/mlruns/` ignored |
-| CI ran the real-MLflow-server test (31 s on this Mac), most of its 39 s of tests (whole CI run: 1 min 51 s) | CI skips tests marked `slow`; `ftbench selftest` runs them on the Mac |
+| CI ran the real-MLflow-server test (31 s on this Mac), most of its 39 s of tests (whole CI run: 1 min 51 s) | CI skips tests marked `slow`; `ftbench selftest` runs them on the Mac. Then, at Ori's request (limited CI minutes), CI no longer runs on its own: it is started by hand once at the end of the plan |
 
 **Decisions**: 0005 (forgetting check: HellaSwag + PIQA, 500 each). Ori allowed pytest to clean up its own temporary test folders. Heavy work runs only when the whole Mac is under 80% CPU, at low priority, because other agents share the Mac.
 
