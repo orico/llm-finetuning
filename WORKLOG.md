@@ -2,6 +2,31 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-15 — step 8, the weights methods
+
+**Changed** (pull request for issue #8)
+
+| Item | State |
+|---|---|
+| QLoRA through MLX: `quantize` job (4-bit copy), MLX training with kept checkpoints and best-copy choice, MLX answers, add-ons merged into a full-precision copy for the forgetting check | Built, quick check passes |
+| Training dispatch and trained-model lookup split out of the main job | Built |
+| Runs 4 (last layers), 6 (QLoRA), 7 (DoRA), 8 (IA3), 9 (prompt tuning) in `main.yaml` | Added |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Run 1, zero-shot, 1,000 test messages | 1.3% accuracy (±0.7): answered "activate_my_card" every time; HellaSwag 31.4%, PIQA 67.8%; answers 160 s, forgetting check 139 s | `runs/main/20261215T053205Z-zero-shot-8d2cdb67` |
+| Quick QLoRA check (40 messages, 5 steps) | 1.42% of weights; 4-bit copy 176 MB; training 92 s | GPU test |
+| Quick prompt tuning / IA3 checks | 0.005% / 0.017% of weights | GPU test |
+
+**Problems found and fixed**
+
+| Problem | Fix |
+|---|---|
+| MLX counts packed 4-bit arrays (8 weights per stored number): QLoRA's share came out 8.3% | The share uses the model's real weight count, read from its safetensors headers (268,098,176) |
+| MLX measures the check loss one step before it saves the matching checkpoint | Each loss is matched to the checkpoint saved right after it |
+
 ## 2026-12-15 — steps 6 and 7, training, reproduce and the first real runs
 
 **Changed** (pull requests for issues #6 and #7)

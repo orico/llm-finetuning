@@ -98,8 +98,11 @@ def main_checkout() -> Path:
 
 @pytest.fixture
 def bench_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A temporary home whose data/ is the main checkout's fetched data (read only)."""
-    (tmp_path / "data").symlink_to(main_checkout() / "data")
+    """A temporary home that reads the main checkout's downloads and splits; anything a
+    test builds (such as the 4-bit model copy) stays in the temporary folder."""
+    (tmp_path / "data").mkdir()
+    for part in ("raw", "splits"):
+        (tmp_path / "data" / part).symlink_to(main_checkout() / "data" / part)
     monkeypatch.setenv("FTBENCH_HOME", str(tmp_path))
     monkeypatch.setenv("FTBENCH_MLFLOW_PORT", "9")
     monkeypatch.setenv("FTBENCH_MLFLOW_REQUEST_TIMEOUT_S", "0.5")

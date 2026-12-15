@@ -32,7 +32,7 @@ def test_zero_shot_run_writes_predictions_scores_and_forgetting(bench_home: Path
     assert set(result["seconds"]) == {"answer", "forgetting"}
 
 
-@pytest.mark.parametrize("weights", ["lora", "full"])
+@pytest.mark.parametrize("weights", ["lora", "full", "prompt-tuning", "ia3", "dora", "last-layers"])
 def test_trained_run_saves_weights_and_answers_with_them(bench_home: Path, weights: str) -> None:
     spec = JobSpec(
         experiment="check",
@@ -56,3 +56,28 @@ def test_trained_run_saves_weights_and_answers_with_them(bench_home: Path, weigh
     assert training["best_checkpoint"] is not None
     assert any(folder.weights_dir.iterdir())
     assert len(list(folder.checkpoints_dir.glob("checkpoint-*"))) >= 2, "checkpoints are kept"
+
+
+def test_qlora_run_trains_on_a_4_bit_copy_and_answers_through_mlx(bench_home: Path) -> None:
+    settings = get_settings()
+    policy = CodePolicy(allow_dirty=True, allow_unmerged=True)
+    run_job(JobSpec(experiment="check", name="quantize", kind="quantize"), settings, policy)
+    spec = JobSpec(
+        experiment="check",
+        name="qlora",
+        kind="method",
+        params={
+            "list_labels": False,
+            "test_limit": 20,
+            "forgetting_questions": 10,
+            "training": {"weights": "qlora", "epochs": 1, "train_limit": 40},
+        },
+    )
+
+    folder = run_job(spec, settings, policy)
+
+    result = atomic.read_json(folder.result_file)
+    assert 0 < result["training"]["trainable_share"] < 0.05
+    assert (folder.weights_dir / "adapters.safetensors").exists()
+    assert (folder.path / "fused" / "config.json").exists()
+    assert len(list(folder.checkpoints_dir.glob("*_adapters.safetensors"))) >= 2

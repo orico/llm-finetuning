@@ -1,5 +1,8 @@
 """The models the bench can use, each pinned to one exact version, and where their files are."""
 
+import json
+import math
+import struct
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,3 +56,27 @@ def local_files(model: ModelInfo, settings: Settings) -> Path:
     """
     token = settings.hf_token.get_secret_value() if settings.hf_token else None
     return Path(snapshot_download(model.hf_id, revision=model.revision, token=token))
+
+
+QUANT_BITS = 4
+
+
+def quantized_dir(model: ModelInfo, settings: Settings) -> Path:
+    """Where the `quantize` job keeps the 4-bit MLX copy of the pinned model (for QLoRA)."""
+    return settings.data_dir / "models" / f"{model.short_name}-{model.revision[:12]}-q{QUANT_BITS}"
+
+
+SAFETENSORS_HEADER_SIZE_BYTES = 8
+
+
+def parameter_count(model_dir: Path) -> int:
+    """Number of weights in the model's safetensors files, read from their headers only."""
+    total = 0
+    for path in sorted(model_dir.glob("*.safetensors")):
+        with path.open("rb") as handle:
+            (size,) = struct.unpack("<Q", handle.read(SAFETENSORS_HEADER_SIZE_BYTES))
+            header = json.loads(handle.read(size))
+        total += sum(
+            math.prod(entry["shape"]) for name, entry in header.items() if name != "__metadata__"
+        )
+    return total

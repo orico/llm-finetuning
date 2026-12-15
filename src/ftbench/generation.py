@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, PreTrainedModel
@@ -85,3 +85,38 @@ class HfGenerator:
             if progress is not None:
                 progress(len(answers))
         return [answers[i] for i in range(len(texts))]
+
+
+class MlxGenerator:
+    """Greedy answers through Apple's MLX: the 4-bit model with its QLoRA add-ons."""
+
+    def __init__(
+        self, quantized_dir: Path, adapter_dir: Path, *, batch_size: int, max_new_tokens: int
+    ) -> None:
+        from mlx_lm import load
+
+        loaded: Any = load(str(quantized_dir), adapter_path=str(adapter_dir))
+        self.model, self.tokenizer = loaded[0], loaded[1]
+        self.batch_size = batch_size
+        self.max_new_tokens = max_new_tokens
+
+    def answer(
+        self, chats: Sequence[Messages], progress: Callable[[int], None] | None = None
+    ) -> list[str]:
+        from mlx_lm import batch_generate
+
+        prompts = [
+            self.tokenizer.apply_chat_template(chat, add_generation_prompt=True) for chat in chats
+        ]
+        answers: list[str] = []
+        for start in range(0, len(prompts), self.batch_size):
+            response = batch_generate(
+                self.model,
+                self.tokenizer,
+                prompts[start : start + self.batch_size],
+                max_tokens=self.max_new_tokens,
+            )
+            answers.extend(response.texts)
+            if progress is not None:
+                progress(len(answers))
+        return answers
