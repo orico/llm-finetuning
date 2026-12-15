@@ -4,7 +4,9 @@ from pydantic import ValidationError
 from ftbench.config import ExperimentError, JobSpec, expand
 
 
-def _experiment(*jobs: dict[str, object], defaults: dict[str, object] | None = None) -> dict[str, object]:
+def _experiment(
+    *jobs: dict[str, object], defaults: dict[str, object] | None = None
+) -> dict[str, object]:
     return {"experiment": "main", "defaults": defaults or {}, "jobs": list(jobs)}
 
 
@@ -37,7 +39,9 @@ def test_equal_settings_give_equal_hashes_and_any_change_alters_it() -> None:
         (({"name": "a", "kind": "k", "depends_on": ["b"]},), "unknown jobs"),
     ],
 )
-def test_inconsistent_experiments_are_refused(jobs: tuple[dict[str, object], ...], message: str) -> None:
+def test_inconsistent_experiments_are_refused(
+    jobs: tuple[dict[str, object], ...], message: str
+) -> None:
     with pytest.raises(ExperimentError, match=message):
         expand(_experiment(*jobs))
 

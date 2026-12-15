@@ -51,7 +51,9 @@ def test_file_tracker_records_params_metrics_and_status(folder: RunFolder) -> No
     assert folder.status() is not None
 
 
-def test_file_tracker_copies_outside_files_into_the_folder(folder: RunFolder, tmp_path: Path) -> None:
+def test_file_tracker_copies_outside_files_into_the_folder(
+    folder: RunFolder, tmp_path: Path
+) -> None:
     outside = tmp_path / "chart.png"
     outside.write_bytes(b"png")
 

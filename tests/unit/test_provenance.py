@@ -3,7 +3,13 @@ from pathlib import Path
 
 import pytest
 
-from ftbench.runs.provenance import CodeCheckError, CodeState, capture_provenance, check_code
+from ftbench.runs.provenance import (
+    CodeCheckError,
+    CodeState,
+    capture_provenance,
+    check_code,
+    read_code_state,
+)
 
 
 def _state(root: Path, *, dirty: bool = False, on_main: bool = True) -> CodeState:
@@ -50,3 +56,40 @@ def test_provenance_records_code_packages_machine_and_extras(tmp_path: Path) -> 
     assert "torch" in record["packages"]
     assert record["machine"]["chip"]
     assert record["model_revision"] == "abc"
+
+
+def test_git_location_variables_from_a_hook_do_not_redirect_the_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    inspected, other = tmp_path / "inspected", tmp_path / "other"
+    for repo in (inspected, other):
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                repo.name,
+            ],
+            check=True,
+        )
+    monkeypatch.setenv("GIT_DIR", str(other / ".git"))
+
+    state = read_code_state(inspected)
+
+    expected = subprocess.run(
+        ["git", "-C", str(inspected), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={"PATH": "/usr/bin:/bin"},
+    ).stdout.strip()
+    assert state.commit == expected
