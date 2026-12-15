@@ -25,6 +25,8 @@ class Scores:
     accuracy: float
     accuracy_band: float
     """Half-width of the 95% band: accuracy is within ± this of the true value."""
+    macro_precision: float
+    macro_recall: float
     macro_f1: float
     unreadable: int
     """Answers in which no label could be found; counted as wrong."""
@@ -37,19 +39,37 @@ def noise_band(proportion: float, n: int) -> float:
     return Z_95 * math.sqrt(proportion * (1 - proportion) / n)
 
 
-def macro_f1(truth: list[str], predicted: list[str | None]) -> float:
-    """Average over the true labels of each label's F1 score."""
+@dataclass(frozen=True)
+class MacroScores:
+    """Each score worked out per intent, then averaged, so every intent counts equally."""
+
+    precision: float
+    """When the model names an intent, how often it is right."""
+    recall: float
+    """Of the messages that truly have an intent, how many the model finds."""
+    f1: float
+    """The balance of precision and recall (their harmonic mean)."""
+
+
+def macro_scores(truth: list[str], predicted: list[str | None]) -> MacroScores:
+    """Averages over the true labels; an unreadable answer (None) counts against recall only."""
     labels = sorted(set(truth))
     true_positive = Counter(t for t, p in zip(truth, predicted, strict=True) if t == p)
     predicted_count = Counter(p for p in predicted if p is not None)
     truth_count = Counter(truth)
-    scores = []
+    precisions, recalls, f1s = [], [], []
     for label in labels:
         tp = true_positive[label]
         precision = tp / predicted_count[label] if predicted_count[label] else 0.0
         recall = tp / truth_count[label]
-        scores.append(2 * precision * recall / (precision + recall) if tp else 0.0)
-    return sum(scores) / len(scores)
+        precisions.append(precision)
+        recalls.append(recall)
+        f1s.append(2 * precision * recall / (precision + recall) if tp else 0.0)
+    return MacroScores(
+        precision=sum(precisions) / len(labels),
+        recall=sum(recalls) / len(labels),
+        f1=sum(f1s) / len(labels),
+    )
 
 
 def _parsed_columns(parsed: list[ParsedAnswer], labels: list[str]) -> dict[str, list[Any]]:
@@ -87,15 +107,21 @@ def reparse(table: pd.DataFrame, parse: Callable[[str], ParsedAnswer]) -> pd.Dat
 def score(table: pd.DataFrame) -> Scores:
     n = len(table)
     accuracy = float(table["correct"].mean())
+    macro = macro_scores(list(table["label"]), parsed_labels(table))
     return Scores(
         n=n,
         accuracy=accuracy,
         accuracy_band=noise_band(accuracy, n),
-        macro_f1=macro_f1(
-            list(table["label"]), [None if pd.isna(p) else p for p in table["parsed_label"]]
-        ),
+        macro_precision=macro.precision,
+        macro_recall=macro.recall,
+        macro_f1=macro.f1,
         unreadable=int(table["parsed_label"].isna().sum()),
     )
+
+
+def parsed_labels(table: pd.DataFrame) -> list[str | None]:
+    """The label read from each saved answer; None where no intent could be read."""
+    return [None if pd.isna(label) else label for label in table["parsed_label"]]
 
 
 def forgetting_samples(questions: int, seed: int) -> dict[str, list[int]]:
