@@ -27,7 +27,7 @@ flowchart LR
 | `settings` | Every path, limit and service address, overridable by `FTBENCH_*` environment variables | `Settings`, `get_settings()` | built |
 | `config` | Load and validate experiment YAML; expand into resolved job specs with a content hash | `load_experiment(path)`, `JobSpec` | built |
 | `jobs` | The one interface for anything the governor runs; each kind (training run, teacher labelling, data fetch, …) is a registered subclass | `Job`, `build_job(spec)` | built (kind `plumbing-check` so far) |
-| `runner` | Run one job end to end: check the code, make its folder, record provenance, execute, record the outcome | `run_job(spec, settings, policy)` | built |
+| `runner` | Prepare a run (code check, folder, provenance) and execute it (in the job's own process), recording the outcome | `prepare_run()`, `execute_run()`, `run_job()` | built |
 | `runs` | Run folder layout, atomic writes, status log, provenance and the code check | `RunFolder`, `capture_provenance()`, `check_code()` | built |
 | `tracking` | File tracker (source of truth), MLflow tracker (viewer), fan-out that switches off a failing mirror, sync of missed runs | `Tracker`, `build_tracker()`, `sync_runs()` | built |
 | `mlflow_server` | Start, stop and inspect the local MLflow server | `start()`, `stop()`, `status()` | built |
@@ -39,8 +39,9 @@ flowchart LR
 | `generation` | Produce answers from a model, trained weights, or Ollama | `Generator.answer(prompts)` | planned |
 | `evaluation` | Scores, noise band, forgetting check | `evaluate(task, answers)` | planned |
 | `pipeline` | Ordered, resumable stages of one run | `run_spec(...)` | planned |
-| `worker` | One run's process: thread limits, then the runner; failure record | `python -m ftbench.worker` | planned |
-| `governor` | Queue, resource sampling, pure decision policy, process supervisor, daemon loop | `ftbench governor …` | planned |
+| `worker` | One job's process: polite-stop handler, then the runner's `execute_run` | `python -m ftbench.worker <folder>` | built |
+| `governor` | Queue (SQLite), resource sampling, pure decision rules, process supervisor, control actions, daemon loop, launcher | `Queue`, `decide()`, `Governor.tick()`, `ftbench governor …` | built |
+| `stopping` | The polite stop: SIGTERM sets a flag that jobs check at safe points | `stop_requested()`, `raise_if_stop_requested()` | built |
 | `reproduce` | Rebuild any job from its folder, rerun, compare | `reproduce(run_id)` | planned |
 | `report` | Results table and chart | `build_report(experiment)` | planned |
 

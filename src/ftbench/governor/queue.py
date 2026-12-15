@@ -133,9 +133,12 @@ class Queue:
     def __init__(self, path: Path) -> None:
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as connection:
-            connection.execute("PRAGMA journal_mode=WAL")
-            connection.executescript(SCHEMA)
+        setup = sqlite3.connect(path, timeout=BUSY_TIMEOUT_S, isolation_level=None)
+        try:
+            setup.execute("PRAGMA journal_mode=WAL")  # not allowed inside a transaction
+            setup.executescript(SCHEMA)
+        finally:
+            setup.close()
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
