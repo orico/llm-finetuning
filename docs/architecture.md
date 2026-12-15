@@ -34,9 +34,9 @@ flowchart LR
 | `models` | Short model name → Hugging Face ID pinned to a commit; local copy of those exact files | `get_model(name)`, `local_files(model, settings)` | built |
 | `data` | Pinned dataset sources, full downloads with file manifests, Ollama pulls | `fetch(source)`, `ollama.pull(model)` | built |
 | `tasks` | Banking77: official rows, seeded balanced splits saved as row lists, prompts with or without the intent list, answer parsing | `Banking77`, `parse_label()`, `make_splits()` | built |
-| `signals` | Build training data per training signal | `Signal.build(task, spec)` | planned |
-| `weights` | Build the weights-method config (PEFT or MLX) | `WeightsMethod.config(spec)` | planned |
-| `trainers` | Train with checkpoints and resume; TRL and MLX backends | `Trainer.train(...)` | planned |
+| `signals` | Turn a training signal into a training dataset (supervised: question and right answer) | `Signal`, `supervised()` | built (others in step 9) |
+| `weights` | Turn a weights method into a PEFT configuration or a set of frozen layers; default learning rates | `WeightsMethod`, `plan()` | built |
+| `trainers` | Train through TRL with check-set loss, kept checkpoints, resume, polite stop; save the best weights | `train_supervised()`, `fit()` | built (MLX in step 8) |
 | `generation` | Greedy answers from the pinned model, optionally with trained weights, batched by length on the Apple GPU | `Generator.answer(chats)`, `HfGenerator` | built (MLX and Ollama later) |
 | `evaluation` | Predictions table, accuracy with its 95% band, macro-F1, unreadable count; forgetting-check scoring | `predictions_table()`, `score()`, `forgetting_check()` | built |
 | `forgetting` | Runs the forgetting check in a fresh process (lm-eval deadlocks in a process that already used the model and tokenizer threads) | `run_in_fresh_process()` | built |

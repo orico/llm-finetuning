@@ -58,6 +58,11 @@ files = ["src"]
 module = ["datasets", "datasets.*", "lm_eval", "lm_eval.*", "mlx_lm", "mlx_lm.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+# TRL re-exports its trainers from the top-level package without declaring it.
+module = ["trl"]
+implicit_reexport = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Tests import the code of the checkout they run in, never what the shared .venv points at.

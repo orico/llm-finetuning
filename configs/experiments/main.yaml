@@ -9,3 +9,7 @@ jobs:
     params: {shots: 0, list_labels: true}
   - name: five-shot
     params: {shots: 5, list_labels: true}
+  - name: lora
+    params: {list_labels: false, training: {weights: lora}}
+  - name: full
+    params: {list_labels: false, training: {weights: full}}
