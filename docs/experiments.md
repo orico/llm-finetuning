@@ -49,6 +49,7 @@ Produced by `ftbench report configs/experiments/main.yaml` on 2026-12-15; the fu
 |---|---|---|---|---|
 | Zero-shot | 1.3% ± 0.7 | — | 0 | — |
 | Five examples | 11.3% ± 2.0 | +10.0 | 692 | 0.0 / 0.0 |
+| Zero-shot on the untrained 4-bit copy | 3.5% ± 1.1 | +2.2 | 874 | −0.2 / −1.6 |
 | Full fine-tuning | 79.4% ± 2.5 | +78.1 | 30 | +1.4 / +0.8 |
 | Last 4 layers | 73.7% ± 2.7 | +72.4 | 52 | −0.2 / +2.2 |
 | Continued pre-training, then LoRA | 71.8% ± 2.8 | +70.5 | 40 | −0.2 / −1.0 |
@@ -73,6 +74,8 @@ Produced by `ftbench report configs/experiments/main.yaml` on 2026-12-15; the fu
 | DPO and GRPO first trained at LoRA's learning rate, 2e-4 | DPO fell to 2.7% (954 unreadable answers such as `why_verify_why_not_getting_...`); GRPO to 50.5% | Rerun at 5e-6 and 1e-5 (decision 0008). The first runs are kept: `20261215T094741Z-dpo-a072fc1e`, `20261215T100345Z-grpo-545295ee` |
 | The governor stopped ORPO for memory and restarted it at once, 51 times in 25 minutes | ORPO saved 55 checkpoints (4.1 GB), and its recorded training time (0.6 min) is only the last piece | Governor now waits 1 to 15 minutes after a memory stop; stage times now add every attempt. ORPO was not rerun: each restart resumed from the last saved step, so its training is complete |
 | Other programs on the Mac changed how busy it was | The same LoRA training took 167 s in the first run and 420 s in the rerun | Times are measured on a shared Mac and are only a rough guide |
+
+**The 4-bit baseline** (job `zero-shot-4bit`, run `20261215T141345Z-zero-shot-4bit-3159be38`, added after the 15 runs as QLoRA's own starting point). The untrained 4-bit copy scored 3.5% ± 1.1, against 1.3% for the original model and 45.5% for QLoRA. Its answers differ in kind: the original named `activate_my_card` for every message, while the 4-bit copy mostly wrote formatting such as empty code blocks or bulleted lists of made-up names (874 answers name no intent). Two things change at once compared with zero-shot, the 4-bit rounding and the answering library (MLX instead of Transformers), so this run cannot say which caused the difference. Its general-skills scores stay within noise (HellaSwag 31.2%, PIQA 66.2%). Stage times: writing the full-precision copy 3 s, answering 76 s, forgetting check 135 s.
 
 **Reproduce check.** `ftbench reproduce` reran LoRA (`20261215T060242Z-lora-a04821db`) as `20261215T101132Z-lora-5b25da11` from newer code (allowed with `--allow-code-change` and recorded). `ftbench compare`: accuracy 66.8% in both (scored before the scorer fix), macro-F1 0.675 in both, HellaSwag 32.2% and PIQA 68.6% in both. Verdict: reproduced, with every score identical.
 
