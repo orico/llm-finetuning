@@ -1,0 +1,157 @@
+"""The results report: one table and one chart from the finished runs' folders."""
+
+import math
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ftbench.config import load_experiment
+from ftbench.evaluation import Z_95
+from ftbench.reproduce import REPRODUCES_TAG
+from ftbench.runs import RunFolder, RunState, atomic
+
+BASELINE = "zero-shot"
+"""Every gain is measured against the untrained model answering with the intent list."""
+HELPER_KINDS = frozenset({"quantize", "teacher-labels"})
+QUIZZES = ("hellaswag", "piqa")
+
+
+@dataclass(frozen=True)
+class Row:
+    name: str
+    signal: str
+    weights: str
+    run_id: str
+    result: dict[str, Any]
+
+    @property
+    def accuracy(self) -> float:
+        return float(self.result["scores"]["accuracy"])
+
+    @property
+    def band(self) -> float:
+        return float(self.result["scores"]["accuracy_band"])
+
+
+def latest_results(runs_dir: Path, experiment_file: Path) -> list[Row]:
+    """The newest finished run of every method in the experiment file, in file order;
+    reruns made by `ftbench reproduce` are left out."""
+    rows = []
+    for spec in load_experiment(experiment_file):
+        if spec.kind in HELPER_KINDS:
+            continue
+        newest: RunFolder | None = None
+        for spec_file in sorted((runs_dir / spec.experiment).glob(f"*-{spec.name}-*/spec.yaml")):
+            folder = RunFolder(spec_file.parent)
+            status = folder.status() or {}
+            tags = atomic.read_json(folder.provenance_file).get("tags") or {}
+            if (
+                folder.read_spec()["name"] == spec.name
+                and status.get("state") == RunState.DONE
+                and REPRODUCES_TAG not in tags
+            ):
+                newest = folder
+        if newest is None:
+            continue
+        training = spec.params.get("training") or {}
+        rows.append(
+            Row(
+                name=spec.name,
+                signal=training.get("signal", "supervised") if training else "none",
+                weights=training.get("weights", "none") if training else "none",
+                run_id=newest.run_id,
+                result=atomic.read_json(newest.result_file),
+            )
+        )
+    return rows
+
+
+def _gain(row: Row, base: Row) -> tuple[float, bool]:
+    """Points gained over the baseline, and whether that is beyond the noise of both."""
+    difference = row.accuracy - base.accuracy
+    return difference, abs(difference) > math.hypot(row.band, base.band)
+
+
+def markdown(rows: list[Row]) -> str:
+    base = next((row for row in rows if row.name == BASELINE), None)
+    header = (
+        "| Method | Learns from | Weights changed | Accuracy (±95% band) | Gain over zero-shot "
+        "| Macro-F1 | Unreadable answers | HellaSwag (change) | PIQA (change) | Weights trained "
+        "| Saved weights | Training time | Run |\n"
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|"
+    )
+    lines = [header]
+    for row in rows:
+        scores, training = row.result["scores"], row.result.get("training") or {}
+        gain, beyond = _gain(row, base) if base else (0.0, False)
+        quizzes = []
+        for quiz in QUIZZES:
+            value = row.result["forgetting"][quiz]["accuracy"]
+            change = value - base.result["forgetting"][quiz]["accuracy"] if base else 0.0
+            quizzes.append(f"{value:.1%} ({change * 100:+.1f})")
+        share = training.get("trainable_share")
+        size = training.get("weights_bytes")
+        seconds = row.result.get("seconds", {}).get("train")
+        lines.append(
+            f"| {row.name} | {row.signal} | {row.weights} "
+            f"| {row.accuracy:.1%} (±{row.band * 100:.1f}) "
+            f"| {gain * 100:+.1f}{' (beyond noise)' if beyond else ''} | {scores['macro_f1']:.3f} "
+            f"| {int(scores['unreadable'])} | {quizzes[0]} | {quizzes[1]} "
+            f"| {f'{share:.3%}' if share is not None else '—'} "
+            f"| {f'{size / 1e6:,.1f} MB' if size else '—'} "
+            f"| {f'{seconds / 60:.1f} min' if seconds else '—'} | `{row.run_id}` |"
+        )
+    note = (
+        f"\nAccuracy on 1,000 official Banking77 test messages; band = {Z_95} x sqrt(p(1-p)/n). "
+        'A gain is "beyond noise" when it exceeds the combined band of both runs. HellaSwag and '
+        "PIQA: 500 fixed questions each; the change is in points against zero-shot (untrained).\n"
+    )
+    return "\n".join(lines) + "\n" + note
+
+
+def chart(rows: list[Row], path: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    names = [row.name for row in rows]
+    figure, (left, right) = plt.subplots(1, 2, figsize=(14, 6), sharey=True)
+    positions = range(len(rows))
+    left.barh(
+        positions,
+        [r.accuracy * 100 for r in rows],
+        xerr=[r.band * 100 for r in rows],
+        color="#4C72B0",
+    )
+    left.set_xlabel("Banking77 accuracy, % (bars: 95% band)")
+    left.set_yticks(list(positions), names)
+    left.invert_yaxis()
+    for offset, quiz, colour in ((-0.2, "hellaswag", "#55A868"), (0.2, "piqa", "#C44E52")):
+        right.barh(
+            [p + offset for p in positions],
+            [r.result["forgetting"][quiz]["accuracy"] * 100 for r in rows],
+            height=0.4,
+            label=quiz,
+            color=colour,
+        )
+    right.set_xlabel("General skills after training, % (forgetting check)")
+    right.legend()
+    figure.suptitle("Gemma 3 270M on Banking77: every fine-tuning method")
+    figure.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, dpi=120)
+    plt.close(figure)
+
+
+def build_report(runs_dir: Path, experiment_file: Path, out_dir: Path) -> tuple[Path, Path]:
+    """Write ``<experiment>.md`` and ``figures/<experiment>.png`` in ``out_dir``."""
+    rows = latest_results(runs_dir, experiment_file)
+    experiment = load_experiment(experiment_file)[0].experiment
+    table, figure = out_dir / f"{experiment}.md", out_dir / "figures" / f"{experiment}.png"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    atomic.write_text(
+        table, f"# Results: {experiment}\n\n![chart](figures/{experiment}.png)\n\n" + markdown(rows)
+    )
+    chart(rows, figure)
+    return table, figure
