@@ -81,3 +81,30 @@ def test_qlora_run_trains_on_a_4_bit_copy_and_answers_through_mlx(bench_home: Pa
     assert (folder.weights_dir / "adapters.safetensors").exists()
     assert (folder.path / "fused" / "config.json").exists()
     assert len(list(folder.checkpoints_dir.glob("*_adapters.safetensors"))) >= 2
+
+
+def test_zero_shot_on_the_4_bit_copy_answers_through_mlx_and_checks_a_full_copy(
+    bench_home: Path,
+) -> None:
+    settings = get_settings()
+    policy = CodePolicy(allow_dirty=True, allow_unmerged=True)
+    run_job(JobSpec(experiment="check", name="quantize", kind="quantize"), settings, policy)
+    spec = JobSpec(
+        experiment="check",
+        name="zero-shot-4bit",
+        kind="method",
+        params={
+            "list_labels": True,
+            "quantized": True,
+            "test_limit": 20,
+            "forgetting_questions": 10,
+        },
+    )
+
+    folder = run_job(spec, settings, policy)
+
+    result = atomic.read_json(folder.result_file)
+    assert len(pd.read_parquet(folder.predictions_file)) == 20
+    assert (folder.full_precision_dir / "config.json").exists()
+    assert set(result["seconds"]) == {"dequantize", "answer", "forgetting"}
+    assert set(result["forgetting"]) == {"hellaswag", "piqa"}
