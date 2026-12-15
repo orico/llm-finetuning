@@ -210,3 +210,16 @@ def test_detached_governor_runs_jobs_after_the_command_that_started_it_has_exite
     finally:
         cli("governor", "stop")
     assert "| Governor running | no |" in cli("governor", "status")
+
+
+def test_a_memory_stop_doubles_the_memory_the_job_is_expected_to_need(
+    governor: Governor, sampler: FakeSampler
+) -> None:
+    job_id = submit(governor, "a", steps=200, seconds_per_step=0.1)
+    tick_until(governor, lambda: (governor.queue.get(job_id).peak_memory_bytes or 0) > 0)
+    before = governor.queue.get(job_id).peak_memory_bytes or 0
+
+    sampler.memory_free_gb = 3
+    tick_until(governor, lambda: governor.queue.get(job_id).stop_requested_at is not None)
+
+    assert (governor.queue.get(job_id).peak_memory_bytes or 0) >= 2 * before

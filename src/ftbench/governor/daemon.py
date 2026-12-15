@@ -97,6 +97,11 @@ class Governor:
             control.thaw(self.queue, job)
         elif action.kind is ActionKind.STOP:
             control.ask_to_stop(self.queue, job)
+            # Memory the Apple GPU uses does not show in a process's resident memory, so
+            # the measured peak understates GPU jobs. Each memory stop doubles what the
+            # job is expected to need, so it is not restarted into the same shortage.
+            if job.peak_memory_bytes:
+                self.queue.update(job.id, peak_memory_bytes=job.peak_memory_bytes * 2)
         elif action.kind is ActionKind.BLOCK:
             self.queue.update(
                 job.id, state=JobState.BLOCKED, last_error=action.reason, ended_at=_now()
