@@ -20,7 +20,6 @@ dist/
 /data/
 /runs/
 /store/
-/reports/figures/
 /mlruns/
 *.safetensors
 *.gguf
