@@ -1,10 +1,13 @@
 # Architecture
 
-Each component has one job and sits behind a small interface. Most of these are planned and land step by step; this page is updated as they do.
+Each component has one job and sits behind a small interface. The State column says which exist; the rest land step by step, and this page is updated as they do.
 
 ```mermaid
 flowchart LR
   CLI[ftbench CLI] --> Q[(Run queue, SQLite)]
+  CLI -->|ftbench run| R[Runner]
+  R --> J[Job: one interface for every kind of work]
+  R --> RF
   G[Governor daemon] --> Q
   G -->|start / freeze / thaw / stop| W[Run worker, one process per run]
   W --> P[Pipeline: data, train, generate, score]
@@ -18,24 +21,27 @@ flowchart LR
   RF -. sync .-> ML
 ```
 
-| Package (`src/ftbench/`) | Its one job | Interface |
-|---|---|---|
-| `cli` | Parse commands, call services, print tables | `ftbench …` |
-| `settings` | Every limit and constant, overridable by environment variables | `Settings` |
-| `config` | Load and validate experiment YAML; expand into resolved run specs with a content hash | `load_experiment(path)` |
-| `tasks` | Load and split data; build prompts; score one answer | `Task` |
-| `models` | Short model name → Hugging Face ID, revision, chat settings | `get_model(name)` |
-| `signals` | Build training data per training signal | `Signal.build(task, spec)` |
-| `weights` | Build the weights-method config (PEFT or MLX) | `WeightsMethod.config(spec)` |
-| `trainers` | Train with checkpoints and resume; TRL and MLX backends | `Trainer.train(...)` |
-| `generation` | Produce answers from a model, trained weights, or Ollama | `Generator.answer(prompts)` |
-| `evaluation` | Scores, noise band, forgetting check | `evaluate(task, answers)` |
-| `runs` | Run folder paths, atomic writes, status, provenance | `RunFolder` |
-| `tracking` | File tracker (source of truth), MLflow tracker (viewer), fan-out | `Tracker` |
-| `pipeline` | Ordered, resumable stages of one run | `run_spec(...)` |
-| `worker` | One run's process: thread limits, folder, tracker, pipeline, failure record | `python -m ftbench.worker` |
-| `governor` | Queue, resource sampling, pure decision policy, process supervisor, daemon loop | `ftbench governor …` |
-| `reproduce` | Rebuild a run from its folder, rerun, compare | `reproduce(run_id)` |
-| `report` | Results table and chart | `build_report(experiment)` |
+| Package (`src/ftbench/`) | Its one job | Interface | State |
+|---|---|---|---|
+| `cli` | Parse commands, call services, print tables (one file per command group) | `ftbench …` | built |
+| `settings` | Every path, limit and service address, overridable by `FTBENCH_*` environment variables | `Settings`, `get_settings()` | built |
+| `config` | Load and validate experiment YAML; expand into resolved job specs with a content hash | `load_experiment(path)`, `JobSpec` | built |
+| `jobs` | The one interface for anything the governor runs; each kind (training run, teacher labelling, data fetch, …) is a registered subclass | `Job`, `build_job(spec)` | built (kind `plumbing-check` so far) |
+| `runner` | Run one job end to end: check the code, make its folder, record provenance, execute, record the outcome | `run_job(spec, settings, policy)` | built |
+| `runs` | Run folder layout, atomic writes, status log, provenance and the code check | `RunFolder`, `capture_provenance()`, `check_code()` | built |
+| `tracking` | File tracker (source of truth), MLflow tracker (viewer), fan-out that switches off a failing mirror, sync of missed runs | `Tracker`, `build_tracker()`, `sync_runs()` | built |
+| `mlflow_server` | Start, stop and inspect the local MLflow server | `start()`, `stop()`, `status()` | built |
+| `models` | Short model name → Hugging Face ID pinned to a commit; local copy of those exact files | `get_model(name)`, `local_files(model, settings)` | built |
+| `tasks` | Load and split data; build prompts; score one answer | `Task` | planned |
+| `signals` | Build training data per training signal | `Signal.build(task, spec)` | planned |
+| `weights` | Build the weights-method config (PEFT or MLX) | `WeightsMethod.config(spec)` | planned |
+| `trainers` | Train with checkpoints and resume; TRL and MLX backends | `Trainer.train(...)` | planned |
+| `generation` | Produce answers from a model, trained weights, or Ollama | `Generator.answer(prompts)` | planned |
+| `evaluation` | Scores, noise band, forgetting check | `evaluate(task, answers)` | planned |
+| `pipeline` | Ordered, resumable stages of one run | `run_spec(...)` | planned |
+| `worker` | One run's process: thread limits, then the runner; failure record | `python -m ftbench.worker` | planned |
+| `governor` | Queue, resource sampling, pure decision policy, process supervisor, daemon loop | `ftbench governor …` | planned |
+| `reproduce` | Rebuild any job from its folder, rerun, compare | `reproduce(run_id)` | planned |
+| `report` | Results table and chart | `build_report(experiment)` | planned |
 
 Details: [governor.md](governor.md), [reproducibility.md](reproducibility.md).

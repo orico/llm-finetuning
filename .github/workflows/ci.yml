@@ -1,14 +1,22 @@
 name: CI
 
+# Runs only when started by hand, once at the end of the plan, to save the
+# account's limited CI minutes. Every check runs on the Mac before each merge
+# instead: the pre-push hook (fast tests) and `ftbench selftest` (GPU and slow).
+#   gh workflow run CI --repo orico/llm-finetuneing --ref main
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
+
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
     # GitHub's Mac machines expose no usable Apple GPU, so tests marked `gpu`
-    # are skipped here and run locally with `ftbench selftest` before merging.
+    # and tests marked `slow` (a real MLflow server) are skipped here to keep CI
+    # short; both run locally with `ftbench selftest` before merging.
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,4 +32,4 @@ jobs:
       - name: Types
         run: uv run --frozen mypy
       - name: Tests
-        run: uv run --frozen pytest -m "not gpu"
+        run: uv run --frozen pytest -m "not gpu and not slow"

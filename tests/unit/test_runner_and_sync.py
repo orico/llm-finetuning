@@ -1,0 +1,75 @@
+from pathlib import Path
+
+import pytest
+
+from ftbench.config import JobSpec
+from ftbench.runner import CodePolicy, run_job
+from ftbench.runs import atomic
+from ftbench.runs.provenance import CodeCheckError
+from ftbench.settings import Settings
+from ftbench.tracking import SyncAction, sync_runs
+from tests.unit.mlflow_helpers import sqlite_client
+
+ALLOW_WORKTREE_CODE = CodePolicy(allow_dirty=True, allow_unmerged=True)
+
+
+@pytest.fixture
+def settings(tmp_path: Path) -> Settings:
+    # Port 9 (discard) never answers HTTP, so MLflow counts as down: files only.
+    return Settings(home=tmp_path, mlflow_port=9, mlflow_request_timeout_s=0.5)
+
+
+def _spec(**params: object) -> JobSpec:
+    return JobSpec(experiment="test", name="check", kind="plumbing-check", params=params)
+
+
+def test_a_run_writes_a_complete_folder_with_mlflow_down(settings: Settings) -> None:
+    folder = run_job(_spec(steps=2), settings, ALLOW_WORKTREE_CODE)
+
+    status = folder.status()
+    assert status is not None and status["state"] == "done"
+    assert folder.read_spec()["kind"] == "plumbing-check"
+    provenance = atomic.read_json(folder.provenance_file)
+    assert provenance["code"]["allowed"] == {"dirty": True, "unmerged": True}
+    assert provenance["spec_hash"] == _spec(steps=2).spec_hash()
+    assert len(atomic.read_jsonl(folder.metrics_file)) == 2
+    assert atomic.read_json(folder.result_file) == {"steps": 2}
+    assert [e["state"] for e in atomic.read_jsonl(folder.events_file)] == ["running", "done"]
+
+
+def test_a_failing_job_is_recorded_with_its_traceback(settings: Settings) -> None:
+    with pytest.raises(RuntimeError, match="asked to fail"):
+        run_job(_spec(fail=True), settings, ALLOW_WORKTREE_CODE)
+
+    (folder_path,) = (settings.runs_dir / "test").iterdir()
+    status = atomic.read_json(folder_path / "status.json")
+    assert status["state"] == "failed"
+    assert "asked to fail" in status["traceback"]
+
+
+def test_code_from_another_checkout_is_refused_before_any_folder_is_made(
+    settings: Settings, tmp_path: Path
+) -> None:
+    policy = CodePolicy(expected_root=tmp_path / "elsewhere", allow_dirty=True, allow_unmerged=True)
+
+    with pytest.raises(CodeCheckError):
+        run_job(_spec(), settings, policy)
+    assert not settings.runs_dir.exists()
+
+
+def test_sync_sends_runs_mlflow_missed_once(settings: Settings, tmp_path: Path) -> None:
+    folder = run_job(_spec(steps=3), settings, ALLOW_WORKTREE_CODE)
+    client = sqlite_client(tmp_path, "test")
+
+    first = sync_runs(client, settings.runs_dir)
+    second = sync_runs(client, settings.runs_dir)
+
+    assert [r.action for r in first] == [SyncAction.SENT]
+    assert [r.action for r in second] == [SyncAction.ALREADY_COMPLETE]
+    (run,) = client.search_runs([client.get_experiment_by_name("test").experiment_id])
+    assert run.info.run_name == folder.run_id
+    assert [m.value for m in client.get_metric_history(run.info.run_id, "loss")] == [
+        1.0,
+        0.5,
+        1.0 / 3,
+    ]
