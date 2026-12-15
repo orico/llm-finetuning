@@ -30,3 +30,29 @@ def test_zero_shot_run_writes_predictions_scores_and_forgetting(bench_home: Path
     assert 0.0 <= result["scores"]["accuracy"] <= 1.0
     assert set(result["forgetting"]) == {"hellaswag", "piqa"}
     assert set(result["seconds"]) == {"answer", "forgetting"}
+
+
+@pytest.mark.parametrize("weights", ["lora", "full"])
+def test_trained_run_saves_weights_and_answers_with_them(bench_home: Path, weights: str) -> None:
+    spec = JobSpec(
+        experiment="check",
+        name=weights,
+        kind="method",
+        params={
+            "list_labels": False,
+            "test_limit": 20,
+            "forgetting_questions": 10,
+            "training": {"weights": weights, "epochs": 1, "train_limit": 40},
+        },
+    )
+
+    folder = run_job(spec, get_settings(), CodePolicy(allow_dirty=True, allow_unmerged=True))
+
+    result = atomic.read_json(folder.result_file)
+    training = result["training"]
+    assert set(result["seconds"]) == {"train", "answer", "forgetting"}
+    assert training["steps"] == 5
+    assert 0 < training["trainable_share"] <= 1
+    assert training["best_checkpoint"] is not None
+    assert any(folder.weights_dir.iterdir())
+    assert len(list(folder.checkpoints_dir.glob("checkpoint-*"))) >= 2, "checkpoints are kept"

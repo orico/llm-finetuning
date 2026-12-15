@@ -14,7 +14,7 @@ from ftbench.jobs import JobContext, build_job
 from ftbench.runs import RunFolder, RunState, atomic, make_run_id, utc_now
 from ftbench.runs.provenance import capture_provenance, check_code, code_root, read_code_state
 from ftbench.settings import Settings
-from ftbench.stopping import StopRequestedError
+from ftbench.stopping import StopRequestedError, stop_requested
 from ftbench.tracking import build_tracker
 
 
@@ -84,6 +84,14 @@ def execute_run(folder: RunFolder, settings: Settings) -> None:
         job.execute(JobContext(folder=folder, tracker=tracker, settings=settings))
     except StopRequestedError:
         tracker.set_status(RunState.STOPPED)
+        raise
+    except Exception as error:
+        if stop_requested():
+            # The stop signal also ends the job's helper processes (it goes to the whole
+            # process group), so their failure is part of the stop, not a real failure.
+            tracker.set_status(RunState.STOPPED, error=repr(error))
+            raise StopRequestedError("stop requested") from error
+        tracker.set_status(RunState.FAILED, error=repr(error), traceback=traceback.format_exc())
         raise
     except BaseException as error:
         final = RunState.CANCELLED if isinstance(error, KeyboardInterrupt) else RunState.FAILED
