@@ -27,6 +27,21 @@ def test_reads_the_label_despite_spacing_capitals_and_extra_words(
     assert (parsed.label, parsed.reason) == (label, how)
 
 
+@pytest.mark.parametrize(
+    ("answer", "label", "how"),
+    [
+        ("Refund_not_showing_up", "Refund_not_showing_up", "exact"),
+        ("refund not showing up", "Refund_not_showing_up", "exact"),
+        ("reverted_card_payment?", "reverted_card_payment?", "exact"),
+        ("It is reverted_card_payment", "reverted_card_payment?", "contains"),
+    ],
+)
+def test_reads_official_names_that_are_not_in_clean_form(answer: str, label: str, how: str) -> None:
+    parsed = parse_label(answer, (*LABELS, "Refund_not_showing_up", "reverted_card_payment?"))
+
+    assert (parsed.label, parsed.reason) == (label, how)
+
+
 def test_an_answer_with_no_label_is_kept_with_its_reason() -> None:
     parsed = parse_label("I am not sure.", LABELS)
 

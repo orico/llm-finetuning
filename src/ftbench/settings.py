@@ -75,6 +75,15 @@ class Settings(BaseSettings):
     memory_margin: float = Field(
         default=1.2, description="Measured peak memory is multiplied by this when planning."
     )
+    memory_retry_s: float = Field(
+        default=60.0,
+        description="After a memory stop a job waits this long before it may start again; "
+        "each further memory stop doubles the wait. Without it ORPO was stopped and restarted "
+        "51 times in 25 minutes, since stopping it freed the memory that let it start.",
+    )
+    memory_retry_max_s: float = Field(
+        default=900.0, description="The longest wait after a memory stop."
+    )
     disk_floor_gb: float = Field(
         default=5.0, description="Free disk always kept; below it every job is frozen."
     )

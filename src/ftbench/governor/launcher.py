@@ -17,7 +17,8 @@ from ftbench.runs.provenance import code_root
 from ftbench.settings import Settings
 
 POLL_INTERVAL_S = 0.2
-START_TIMEOUT_S = 30.0
+START_TIMEOUT_S = 120.0
+"""Measured: the governor took about 85 s to start (load its libraries) on the busy Mac."""
 DAEMON_MODULE = "ftbench.governor.daemon"
 
 

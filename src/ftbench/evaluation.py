@@ -3,6 +3,7 @@
 import math
 import random
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -51,6 +52,15 @@ def macro_f1(truth: list[str], predicted: list[str | None]) -> float:
     return sum(scores) / len(scores)
 
 
+def _parsed_columns(parsed: list[ParsedAnswer], labels: list[str]) -> dict[str, list[Any]]:
+    """The label read from each answer, why, and whether it is the right one."""
+    return {
+        "parsed_label": [p.label for p in parsed],
+        "parse_reason": [p.reason for p in parsed],
+        "correct": [p.label == label for p, label in zip(parsed, labels, strict=True)],
+    }
+
+
 def predictions_table(
     examples: list[Example], prompts: list[str], answers: list[str], parsed: list[ParsedAnswer]
 ) -> pd.DataFrame:
@@ -62,11 +72,16 @@ def predictions_table(
             "label": [e.label for e in examples],
             "prompt": prompts,
             "answer": answers,
-            "parsed_label": [p.label for p in parsed],
-            "parse_reason": [p.reason for p in parsed],
-            "correct": [p.label == e.label for p, e in zip(parsed, examples, strict=True)],
+            **_parsed_columns(parsed, [e.label for e in examples]),
         }
     )
+
+
+def reparse(table: pd.DataFrame, parse: Callable[[str], ParsedAnswer]) -> pd.DataFrame:
+    """The saved answers read again with ``parse``, so a fixed reader rescores a run without
+    running the model again. The saved table itself is not changed."""
+    parsed = [parse(answer) for answer in table["answer"]]
+    return table.assign(**_parsed_columns(parsed, list(table["label"])))
 
 
 def score(table: pd.DataFrame) -> Scores:

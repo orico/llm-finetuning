@@ -9,14 +9,13 @@ from ftbench.cli.output import print_table
 from ftbench.governor.daemon import queue_path
 from ftbench.governor.queue import ENDED_STATES, JobState, Queue
 from ftbench.reproduce import (
-    REPRODUCES_TAG,
     compare_results,
     find_run,
     reproduce,
     reproduced,
     same_result_files,
 )
-from ftbench.runs import RunFolder, atomic
+from ftbench.runs import REPRODUCES_TAG, RunFolder, atomic
 from ftbench.settings import get_settings
 
 WAIT_INTERVAL_S = 10.0

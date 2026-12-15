@@ -16,6 +16,9 @@ class Reading:
     """One instant measurement of the whole machine (every program, not only jobs)."""
 
     time: float
+    """Seconds on a clock that only moves forward (for CPU windows)."""
+    wall_time: float
+    """Seconds since 1970, comparable with times stored in the queue."""
     cpu_percent: float
     memory_free_bytes: int
     disk_free_bytes: int
@@ -26,6 +29,7 @@ class Snapshot:
     """What the decision rules see: CPU averaged over a window, and since when it is too high."""
 
     time: float
+    wall_time: float
     cpu_percent: float
     cpu_over_limit_since: float | None
     memory_free_bytes: int
@@ -46,6 +50,7 @@ class MachineSampler:
     def read(self) -> Reading:
         return Reading(
             time=time.monotonic(),
+            wall_time=time.time(),
             cpu_percent=psutil.cpu_percent(interval=None),
             memory_free_bytes=psutil.virtual_memory().available,
             disk_free_bytes=psutil.disk_usage(str(self.disk_path)).free,
@@ -72,6 +77,7 @@ class CpuMonitor:
             self._over_since = None
         return Snapshot(
             time=reading.time,
+            wall_time=reading.wall_time,
             cpu_percent=average,
             cpu_over_limit_since=self._over_since,
             memory_free_bytes=reading.memory_free_bytes,

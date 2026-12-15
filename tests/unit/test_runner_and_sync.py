@@ -113,3 +113,11 @@ def test_a_dependent_job_records_and_receives_the_finished_run_it_depends_on(
     second = run_job(dependent, settings, ALLOW_WORKTREE_CODE)
 
     assert atomic.read_json(second.provenance_file)["inputs"] == {"check": str(first.path)}
+
+
+def test_queue_tags_are_recorded_in_provenance(settings: Settings) -> None:
+    from ftbench.runner import prepare_run
+
+    folder = prepare_run(_spec(), settings, ALLOW_WORKTREE_CODE, {"reproduces": "run-1"})
+
+    assert atomic.read_json(folder.provenance_file)["tags"] == {"reproduces": "run-1"}

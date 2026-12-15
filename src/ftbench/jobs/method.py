@@ -18,8 +18,6 @@ from ftbench.trainers import dispatch
 from ftbench.trainers.trl_backend import TrainSettings
 from ftbench.weights import DEFAULT_LEARNING_RATE, WeightsMethod
 
-PREDICTIONS_FILE = "predictions.parquet"
-
 
 class TrainingParams(JobParams):
     """How the model is trained; absent for the untrained baselines."""
@@ -90,7 +88,7 @@ class MethodJob(Job[MethodParams]):
             model, training.weights if training else None, folder, settings
         )
         test_rows = splits.test[: self.params.test_limit]
-        predictions = folder.path / PREDICTIONS_FILE
+        predictions = folder.predictions_file
         forgetting = folder.path / "forgetting.json"
         training_file = folder.path / "training.json"
 

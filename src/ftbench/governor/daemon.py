@@ -13,7 +13,7 @@ from pathlib import Path
 from types import FrameType
 
 from ftbench.governor import control, supervisor
-from ftbench.governor.policy import Action, ActionKind, Limits, decide
+from ftbench.governor.policy import Action, ActionKind, Limits, decide, memory_retry_wait
 from ftbench.governor.queue import ACTIVE_STATES, FrozenBy, JobRecord, JobState, Queue
 from ftbench.governor.resources import (
     BYTES_PER_GB,
@@ -98,6 +98,14 @@ class Governor:
             control.thaw(self.queue, job)
         elif action.kind is ActionKind.STOP:
             control.ask_to_stop(self.queue, job)
+            # Stopping the job frees the memory that let it start, so without a wait it would
+            # start again at once into the same shortage.
+            stops = job.memory_stops + 1
+            self.queue.update(
+                job.id,
+                memory_stops=stops,
+                start_after=time.time() + memory_retry_wait(stops, self.limits),
+            )
             # Memory the Apple GPU uses does not show in a process's resident memory, so
             # the measured peak understates GPU jobs. Each memory stop doubles what the
             # job is expected to need, so it is not restarted into the same shortage.
@@ -121,7 +129,7 @@ class Governor:
                 allow_unmerged=job.allow_unmerged,
             )
             try:
-                folder = prepare_run(job.spec, self.settings, policy)
+                folder = prepare_run(job.spec, self.settings, policy, job.tags)
             except Exception as error:
                 self.queue.update(
                     job.id, state=JobState.FAILED, last_error=repr(error), ended_at=_now()

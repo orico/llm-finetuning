@@ -39,15 +39,18 @@ def normalise(text: str) -> str:
 
 def parse_label(answer: str, labels: tuple[str, ...]) -> ParsedAnswer:
     """Read a label from a model's answer: an exact name on its first line first, then the
-    longest label name contained anywhere in it."""
+    longest label name contained anywhere in it. Answer and names are compared after the same
+    cleaning, since some official names are not in clean form ("Refund_not_showing_up",
+    "reverted_card_payment?"); the name is returned as the dataset writes it."""
+    by_cleaned = {normalise(label): label for label in labels}
     first_line = next((line for line in answer.strip().splitlines() if line.strip()), "")
     cleaned = normalise(first_line)
-    if cleaned in labels:
-        return ParsedAnswer(cleaned, "exact")
+    if cleaned in by_cleaned:
+        return ParsedAnswer(by_cleaned[cleaned], "exact")
     whole = normalise(answer)
-    contained = [label for label in labels if label in whole]
+    contained = [name for name in by_cleaned if name in whole]
     if contained:
-        return ParsedAnswer(max(contained, key=len), "contains")
+        return ParsedAnswer(by_cleaned[max(contained, key=len)], "contains")
     return ParsedAnswer(None, "no intent name found")
 
 

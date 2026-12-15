@@ -21,6 +21,9 @@ class RunState(StrEnum):
 
 FINAL_STATES = frozenset({RunState.DONE, RunState.FAILED, RunState.CANCELLED})
 
+REPRODUCES_TAG = "reproduces"
+"""Provenance tag on a rerun made by `ftbench reproduce`; its value is the original run's id."""
+
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
@@ -61,6 +64,13 @@ class RunFolder:
     @property
     def provenance_file(self) -> Path:
         return self.path / "provenance.json"
+
+    @property
+    def is_rerun(self) -> bool:
+        """Made by `ftbench reproduce` to check another run, not a result of its own."""
+        if not self.provenance_file.exists():
+            return False
+        return REPRODUCES_TAG in (atomic.read_json(self.provenance_file).get("tags") or {})
 
     @property
     def status_file(self) -> Path:

@@ -1,9 +1,10 @@
+import sqlite3
 from pathlib import Path
 
 import pytest
 
 from ftbench.config import JobSpec
-from ftbench.governor.queue import JobState, Queue, UnknownDependencyError
+from ftbench.governor.queue import ADDED_COLUMNS, SCHEMA, JobState, Queue, UnknownDependencyError
 from ftbench.jobs import ResourceClass
 
 
@@ -45,3 +46,19 @@ def test_update_filter_pause_and_measured_peaks(tmp_path: Path) -> None:
     assert queue.paused() is False
     queue.set_paused(True)
     assert Queue(tmp_path / "queue.db").paused() is True
+
+
+def test_a_queue_made_before_new_columns_existed_gets_them_and_keeps_its_jobs(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "queue.db"
+    old_schema = "\n".join(
+        line for line in SCHEMA.splitlines() if line.strip().split(" ")[0] not in ADDED_COLUMNS
+    )
+    with sqlite3.connect(path) as old:
+        old.executescript(old_schema)
+    (job_id,) = Queue(path).submit([spec("a")])
+
+    record = Queue(path).get(job_id)
+
+    assert (record.memory_stops, record.start_after) == (0, None)

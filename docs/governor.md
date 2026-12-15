@@ -8,7 +8,7 @@ The governor is a background program that starts, watches and controls experimen
 | One job per process | Each run is its own process doing one job; no worker pools inside runs |
 | Parallel where possible | Runs are `gpu` (training, local generation, Ollama) or `cpu` (data, reports, sync). Default: 1 GPU run and up to 2 CPU runs at once. More GPU runs only if a measurement shows they finish sooner together |
 | CPU at most 80% | Thread counts set per run before libraries load (4 threads each, so two jobs use at most 8 of 10 cores). The CPU measured is the **whole Mac's**, every program including other agents' work, averaged over 10 s: above 80% for 30 s the newest job is frozen; below 70% it is thawed. New jobs start only below 70% |
-| Memory | A run starts only if free memory covers its expected peak × 1.2 plus a 4 GB floor. Under the floor, the newest run is stopped cleanly (checkpoint saved) and requeued. Freezing is not used for memory, because a frozen process keeps its memory |
+| Memory | A run starts only if free memory covers its expected peak × 1.2 plus a 2.5 GB floor (4 GB for a run never measured). Under the floor, the newest run is stopped cleanly (checkpoint saved) and requeued. It may not start again for 1 minute, and each further memory stop doubles that wait, up to 15 minutes: stopping a run frees the very memory that lets it start, so without the wait ORPO was stopped and restarted 51 times in 25 minutes on 2026-12-15. Freezing is not used for memory, because a frozen process keeps its memory |
 | Disk | A run starts only if free disk covers its expected output plus a 5 GB floor. Under the floor, all runs are frozen and the problem reported. Nothing is deleted by code |
 | Dependencies | A run can wait for other jobs (for example DPO waits for the LoRA run); if one fails, it is marked blocked |
 | By hand | `ftbench freeze/thaw/cancel <run-id|all>`; `ftbench governor pause/resume` stops or restarts new starts. Runs frozen by hand are never thawed automatically |
@@ -37,7 +37,7 @@ ftbench governor pause / resume / stop       # stop leaves running jobs alive; t
 
 | Test | Shows |
 |---|---|
-| Decision rules (unit tests) | Start order, per-class limits, dependencies and blocking, CPU freeze only after 30 s, thaw of automatic freezes only, memory floor with measured peaks, disk freeze, pause |
+| Decision rules (unit tests) | Start order, per-class limits, dependencies and blocking, CPU freeze only after 30 s, thaw of automatic freezes only, memory floor with measured peaks, the doubling wait after a memory stop, disk freeze, pause |
 | Real job processes, faked machine reading | A job runs in its own process; high CPU freezes it (process state "stopped") and calm CPU thaws it; low memory stops it and it resumes from its saved step with every step logged once; `kill -9` restarts it and it resumes; a job waiting on a failed one is blocked; cancel ends a running job |
 | Detached | `ftbench governor start` from a separate process runs a submitted job to the end, then `stop` |
 
