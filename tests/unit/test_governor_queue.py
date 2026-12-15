@@ -4,7 +4,14 @@ from pathlib import Path
 import pytest
 
 from ftbench.config import JobSpec
-from ftbench.governor.queue import ADDED_COLUMNS, SCHEMA, JobState, Queue, UnknownDependencyError
+from ftbench.governor.queue import (
+    ADDED_COLUMNS,
+    SCHEMA,
+    DependencyCycleError,
+    JobState,
+    Queue,
+    UnknownDependencyError,
+)
 from ftbench.jobs import ResourceClass
 
 
@@ -62,3 +69,18 @@ def test_a_queue_made_before_new_columns_existed_gets_them_and_keeps_its_jobs(
     record = Queue(path).get(job_id)
 
     assert (record.memory_stops, record.start_after) == (0, None)
+
+
+def test_a_job_listed_before_the_job_it_depends_on_still_waits_for_it(tmp_path: Path) -> None:
+    queue = Queue(tmp_path / "queue.db")
+
+    needs, helper, _plain = queue.submit([spec("needs", "helper"), spec("helper"), spec("plain")])
+
+    assert queue.get(needs).depends_on == (helper,)
+    assert helper < needs, "the dependency is queued first"
+    assert [j.name for j in queue.jobs()] == ["helper", "needs", "plain"]
+
+
+def test_circular_dependencies_are_refused(tmp_path: Path) -> None:
+    with pytest.raises(DependencyCycleError):
+        Queue(tmp_path / "queue.db").submit([spec("a", "b"), spec("b", "a")])

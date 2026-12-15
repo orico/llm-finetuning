@@ -137,6 +137,27 @@ class JobRecord:
         )
 
 
+class DependencyCycleError(ValueError):
+    """Jobs of one submission depend on each other in a circle."""
+
+
+def dependencies_first(specs: list[JobSpec]) -> list[JobSpec]:
+    """The specs in their given order, except that a job comes after every job of the same
+    list it depends on (dependencies on jobs outside the list are left to the queue)."""
+    names = {spec.name for spec in specs}
+    placed: set[str] = set()
+    ordered: list[JobSpec] = []
+    waiting = list(specs)
+    while waiting:
+        ready = [s for s in waiting if all(d in placed or d not in names for d in s.depends_on)]
+        if not ready:
+            raise DependencyCycleError(f"circular dependencies among {[s.name for s in waiting]}")
+        ordered.append(ready[0])
+        placed.add(ready[0].name)
+        waiting.remove(ready[0])
+    return ordered
+
+
 class UnknownDependencyError(ValueError):
     """A job depends on a name that is neither in the submission nor already queued."""
 
@@ -180,12 +201,15 @@ class Queue:
         allow_unmerged: bool = False,
         tags: dict[str, str] | None = None,
     ) -> list[int]:
-        """Queue jobs in order. A dependency names a job of the same submission, or else
-        the newest job of that name already in the queue for the experiment."""
-        ids: list[int] = []
+        """Queue jobs, each after the jobs of the same submission it depends on (otherwise in
+        the given order). A dependency names a job of the same submission, or else the newest
+        job of that name already in the queue for the experiment. Ids are returned in the
+        given order."""
+        given = list(specs)
+        by_name: dict[str, int] = {}
         with self._connect() as connection:
             submitted: dict[str, int] = {}
-            for spec in specs:
+            for spec in dependencies_first(given):
                 depends_on = [
                     self._resolve(connection, spec.experiment, name, submitted)
                     for name in spec.depends_on
@@ -210,8 +234,8 @@ class Queue:
                 )
                 job_id = int(cursor.lastrowid or 0)
                 submitted[spec.name] = job_id
-                ids.append(job_id)
-        return ids
+                by_name[spec.name] = job_id
+        return [by_name[spec.name] for spec in given]
 
     @staticmethod
     def _resolve(
