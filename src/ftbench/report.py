@@ -142,7 +142,7 @@ def chart(rows: list[Row], path: Path) -> None:
             color=colour,
         )
     right.set_xlabel("General skills after training, % (forgetting check)")
-    right.legend()
+    right.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=2)
     figure.suptitle("Gemma 3 270M on Banking77: every fine-tuning method")
     figure.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
