@@ -122,6 +122,11 @@ class RunFolder:
     def checkpoints_dir(self) -> Path:
         return self.path / "checkpoints"
 
+    @property
+    def removals_file(self) -> Path:
+        """What was deleted from the folder after the run finished, and the space freed."""
+        return self.path / "removed.jsonl"
+
     def read_spec(self) -> dict[str, Any]:
         spec: dict[str, Any] = atomic.read_yaml(self.spec_file)
         return spec

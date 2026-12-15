@@ -12,6 +12,7 @@ from pathlib import Path
 from ftbench.config import JobSpec
 from ftbench.jobs import JobContext, build_job
 from ftbench.runs import RunFolder, RunState, atomic, make_run_id, utc_now
+from ftbench.runs.cleanup import remove_checkpoints
 from ftbench.runs.provenance import capture_provenance, check_code, code_root, read_code_state
 from ftbench.settings import Settings
 from ftbench.stopping import StopRequestedError, stop_requested
@@ -147,6 +148,8 @@ def execute_run(folder: RunFolder, settings: Settings) -> None:
         tracker.set_status(final, error=repr(error), traceback=traceback.format_exc())
         raise
     tracker.set_status(RunState.DONE)
+    if not settings.keep_checkpoints:
+        remove_checkpoints(folder)
 
 
 def run_job(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFolder:

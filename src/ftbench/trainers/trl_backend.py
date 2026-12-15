@@ -1,4 +1,5 @@
-"""Training through TRL (Hugging Face) on the Apple GPU: resumable, never deletes a checkpoint."""
+"""Training through TRL (Hugging Face) on the Apple GPU: resumable; no checkpoint is deleted
+during training (a finished run's are deleted afterwards, decision 0009)."""
 
 import dataclasses
 import math
@@ -136,7 +137,7 @@ def common_arguments(settings: TrainSettings, examples: int, checkpoints: Path) 
         "eval_steps": every,
         "save_strategy": "steps",
         "save_steps": every,
-        "save_total_limit": None,  # never delete a checkpoint
+        "save_total_limit": None,  # keep every checkpoint while the run may resume
         "load_best_model_at_end": True,
         "metric_for_best_model": "eval_loss",
         "greater_is_better": False,
