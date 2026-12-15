@@ -2,6 +2,50 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-15 — step 10, the report and the results
+
+**Changed** (pull requests #20 and this one, issue #10)
+
+| Item | State |
+|---|---|
+| `ftbench report`: results table and chart from the newest finished run of each method | Built |
+| Scorer reads the two official intent names not in clean form | Fixed |
+| The report scores every run again from its saved answers | Built |
+| One search for the newest finished run, skipping `ftbench reproduce` reruns (used by inputs and the report) | Built |
+| A stage's time adds every attempt | Fixed |
+| Governor: wait 1 min after a memory stop, doubling, at most 15 min | Built |
+| DPO at 5e-6, GRPO at 1e-5 (decision 0008); both rerun | Done |
+| Results in the README and `docs/experiments.md` | Done |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Best method | Full fine-tuning, 79.4% ± 2.5 on 1,000 test messages | `ftbench report` |
+| LoRA, and its rerun from the saved record | 66.8% in both by the old scorer, with identical macro-F1 and quiz scores | `ftbench compare` |
+| Teacher `qwen2.5:3b` agreement with the official labels | 48.2% of the 1,000 training messages | Its saved answers, scored again |
+| Effect of the scorer fix | 0 to +2.0 points per run | Report before and after |
+| Disk used by the runs before Ori removed finished checkpoints | 44 GB, of which 40 GB checkpoints (27 GB for full fine-tuning alone; 21 GB of it optimizer state) | `du` |
+| GPU and slow tests on the busy Mac | 81 min for 30 tests | `time pytest -m "gpu or slow"` |
+
+**Problems found and fixed**
+
+| Problem | Fix |
+|---|---|
+| `Refund_not_showing_up` and `reverted_card_payment?` could never be read | Answer and names cleaned the same way; the official name is returned |
+| DPO at 2e-4 fell to 2.7% and GRPO to 50.5% from LoRA's 68.2% | Lower rates; both now match LoRA within noise |
+| ORPO was stopped and restarted 51 times in 25 minutes (stopping it freed the memory that let it start) | Wait after a memory stop |
+| ORPO's training time showed 0.6 min | Stage times add every attempt |
+| The LoRA rerun would have become the input of new DPO and GRPO runs, and the report's LoRA row | Reruns are skipped. The rerun was made by older code that did not record its tag, so its tag was copied from governor queue job 20 into its `provenance.json`, with a note saying so |
+
+**Open**
+
+| Item | State |
+|---|---|
+| Checkpoints keep the optimizer state (21 GB here) | Could save the model only; not changed, since a stopped run would then restart its optimizer from zero |
+| Measuring 2 GPU jobs at once | Dropped: not enough free memory on the shared Mac (see `docs/experiments.md`) |
+| Suggestions S1–S10 | Offered, not started |
+
 ## 2026-12-15 — step 9, the training signals
 
 **Changed** (pull request for issue #9)

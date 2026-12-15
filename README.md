@@ -19,9 +19,52 @@ The main experiment has 15 runs: 2 baselines without training, 7 ways of choosin
 | Run folders, tracking (MLflow), settings, jobs interface, GPU checks of every library | done |
 | Governor (background run supervisor) | done |
 | Data, task, scoring | done |
-| The 15 runs | all defined in `configs/experiments/main.yaml`; running |
+| The 15 runs | done; results below and in [reports/main.md](reports/main.md) |
 
 Progress and decisions are logged in [WORKLOG.md](WORKLOG.md); work items are GitHub issues under the "Main experiment" milestone.
+
+## Results
+
+Accuracy is the share of 1,000 official Banking77 test messages sorted into the right intent; ± is the 95% noise band. "General skills" is a check for forgetting: 500 HellaSwag and 500 PIQA common-sense quiz questions, compared with the untrained model (31.4% and 67.8%). A change of up to about ±6 points there is within noise.
+
+![Results chart](reports/figures/main.png)
+
+| Method | Accuracy | Gain over the untrained model, points | HellaSwag change | PIQA change | Share of weights trained | Saved size | Training time |
+|---|---|---|---|---|---|---|---|
+| Zero-shot (no training, intent list in the question) | 1.3% ± 0.7 | — | — | — | — | — | — |
+| Five examples in the question | 11.3% ± 2.0 | +10.0 | 0.0 | 0.0 | — | — | — |
+| **Full fine-tuning** | **79.4% ± 2.5** | **+78.1** | +1.4 | +0.8 | 100% | 1,072 MB | 4.1 min |
+| Last 4 layers only | 73.7% ± 2.7 | +72.4 | −0.2 | +2.2 | 8.3% | 1,072 MB | 6.3 min |
+| Continued pre-training, then LoRA | 71.8% ± 2.8 | +70.5 | −0.2 | −1.0 | 1.4% | 15 MB | 14.2 min |
+| DPO (on top of the LoRA run) | 69.5% ± 2.9 | +68.2 | +0.6 | +1.0 | 1.4% | 1,072 MB¹ | 9.8 min |
+| GRPO (on top of the LoRA run) | 68.4% ± 2.9 | +67.1 | +0.6 | +1.0 | 1.4% | 1,072 MB¹ | 5.4 min |
+| LoRA | 68.2% ± 2.9 | +66.9 | +0.8 | +0.8 | 1.4% | 15 MB | 2.8 min |
+| DoRA | 67.7% ± 2.9 | +66.4 | +0.8 | +0.8 | 1.4% | 16 MB | 8.1 min |
+| ORPO | 59.2% ± 3.0 | +57.9 | −1.4 | −1.2 | 1.4% | 15 MB | see ² |
+| QLoRA (4-bit model, MLX) | 45.5% ± 3.1 | +44.2 | −0.8 | −0.4 | 1.4% | 15 MB | 3.1 min |
+| Distillation (labels from `qwen2.5:3b`) | 44.7% ± 3.1 | +43.4 | +0.6 | +1.0 | 1.4% | 15 MB | 5.9 min |
+| KTO | 25.9% ± 2.7 | +24.6 | +0.8 | +2.8 | 1.4% | 15 MB | 25.5 min |
+| IA3 | 15.7% ± 2.3 | +14.4 | +0.2 | +2.0 | 0.017% | 0.2 MB | 6.1 min |
+| Prompt tuning | 7.9% ± 1.7 | +6.6 | −1.6 | −1.4 | 0.005% | 0.1 MB | 7.8 min |
+
+¹ DPO and GRPO start from the LoRA run merged into the model, so they save a full copy. ² ORPO was stopped and restarted 51 times by a governor bug since fixed; its recorded 0.6 min counts only the last piece, and the training stage took 25 min of wall-clock time including the restarts.
+
+**What this shows**
+
+| Finding | Evidence |
+|---|---|
+| Any real training beats prompting by a wide margin | The untrained model gets 1.3%, or 11.3% with five examples; every method that trains add-ons or weights on the right labels gets 44–79% |
+| Changing more weights helps, at a cost in size | Full fine-tuning 79.4% and last 4 layers 73.7% beat LoRA's 68.2% beyond noise, but each saves a 1 GB copy instead of 15 MB |
+| LoRA and DoRA are the same here | 68.2% and 67.7%, well within noise; DoRA took about 3× as long |
+| Very small add-ons are too small for 77 intents | IA3 (0.017% of the weights) 15.7%; prompt tuning (20 learned words) 7.9%; most of their answers name no intent |
+| Reading the bank's own messages first helps a little | Continued pre-training then LoRA: 71.8% vs 68.2%, a gain just inside the combined noise band |
+| Preference training on top of LoRA adds nothing measurable | DPO 69.5% and GRPO 68.4% vs 68.2%, at learning rates 40 and 20 times below LoRA's. At LoRA's rate they damaged the model (2.7% and 50.5%; decision 0008) |
+| Training on a bigger model's labels is only as good as those labels | Distillation 44.7%: the 3-billion-weight teacher (`qwen2.5:3b`) gave the official label for only 48.2% of the 1,000 training messages |
+| The 4-bit model loses a lot at this size | QLoRA 45.5% vs LoRA 68.2% with the same settings |
+| No method made the model forget its general skills | Every HellaSwag and PIQA change is within ±3 points, inside the noise band |
+| Runs reproduce | Rerunning LoRA from its record gave identical accuracy, macro-F1 and quiz scores (`ftbench compare`) |
+
+Full table with macro-F1, unreadable answers and run ids: [reports/main.md](reports/main.md). Discussion: [docs/experiments.md](docs/experiments.md#results).
 
 ## The methods, in plain English
 
@@ -74,7 +117,7 @@ The Hugging Face account behind the token must have accepted the Gemma terms on 
 | `ftbench governor start/stop/status/pause/resume` | Control the governor, the background program that starts jobs within the Mac's limits (whole-Mac CPU under 80%, memory, disk) | `ftbench governor start` | available |
 | `ftbench status`, `logs`, `freeze`, `thaw`, `cancel` | Watch and control jobs by their number in `ftbench status` (or `all`) | `ftbench logs 3 --follow` | available |
 | `ftbench reproduce <run-id>` / `compare <a> <b>` | Rerun any job from its saved record (refused if the code changed, unless allowed and recorded), and compare two runs within their noise bands | `ftbench reproduce <run-id> --wait` | available |
-| `ftbench report <experiment>` | Results table and chart | `ftbench report main` | planned |
+| `ftbench report <experiment.yaml>` | Results table (`reports/<experiment>.md`) and chart (`reports/figures/<experiment>.png`) from the newest finished run of each method; test scores are worked out again from each run's saved answers | `ftbench report configs/experiments/main.yaml` | available |
 
 ## Folder layout
 
