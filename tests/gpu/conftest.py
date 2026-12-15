@@ -84,3 +84,24 @@ def assert_trained_one_step(trainer: Trainer) -> None:
     losses = [entry["loss"] for entry in log_history if "loss" in entry]
     assert losses, f"no training loss logged: {log_history}"
     assert all(math.isfinite(loss) for loss in losses), losses
+
+
+def main_checkout() -> Path:
+    """The main checkout (first in `git worktree list`), whose data/ was fetched."""
+    import subprocess
+
+    listing = subprocess.run(
+        ["git", "worktree", "list", "--porcelain"], capture_output=True, text=True, check=True
+    ).stdout
+    return Path(listing.splitlines()[0].removeprefix("worktree "))
+
+
+@pytest.fixture
+def bench_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A temporary home whose data/ is the main checkout's fetched data (read only)."""
+    (tmp_path / "data").symlink_to(main_checkout() / "data")
+    monkeypatch.setenv("FTBENCH_HOME", str(tmp_path))
+    monkeypatch.setenv("FTBENCH_MLFLOW_PORT", "9")
+    monkeypatch.setenv("FTBENCH_MLFLOW_REQUEST_TIMEOUT_S", "0.5")
+    get_settings.cache_clear()
+    return tmp_path
