@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-from mlflow import MlflowClient
 
 from ftbench.config import JobSpec
 from ftbench.runner import CodePolicy, run_job
@@ -9,6 +8,7 @@ from ftbench.runs import atomic
 from ftbench.runs.provenance import CodeCheckError
 from ftbench.settings import Settings
 from ftbench.tracking import SyncAction, sync_runs
+from tests.unit.mlflow_helpers import sqlite_client
 
 ALLOW_WORKTREE_CODE = CodePolicy(allow_dirty=True, allow_unmerged=True)
 
@@ -59,7 +59,7 @@ def test_code_from_another_checkout_is_refused_before_any_folder_is_made(
 
 def test_sync_sends_runs_mlflow_missed_once(settings: Settings, tmp_path: Path) -> None:
     folder = run_job(_spec(steps=3), settings, ALLOW_WORKTREE_CODE)
-    client = MlflowClient(tracking_uri=f"sqlite:///{tmp_path / 'mlflow.db'}")
+    client = sqlite_client(tmp_path, "test")
 
     first = sync_runs(client, settings.runs_dir)
     second = sync_runs(client, settings.runs_dir)

@@ -9,6 +9,7 @@ from ftbench.runs import RunFolder, RunState, atomic
 from ftbench.tracking.fanout import FanoutTracker
 from ftbench.tracking.files import FileTracker
 from ftbench.tracking.mlflow_tracker import COMPLETE_TAG, RUN_ID_TAG, MlflowTracker, flatten
+from tests.unit.mlflow_helpers import sqlite_client
 
 SPEC = JobSpec(experiment="test", name="job", kind="plumbing-check", params={"a": {"b": 1}})
 
@@ -22,7 +23,7 @@ def folder(tmp_path: Path) -> RunFolder:
 
 @pytest.fixture
 def client(tmp_path: Path) -> MlflowClient:
-    return MlflowClient(tracking_uri=f"sqlite:///{tmp_path / 'mlflow.db'}")
+    return sqlite_client(tmp_path, SPEC.experiment)
 
 
 class BrokenTracker:
