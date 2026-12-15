@@ -20,6 +20,7 @@ BASELINE = "zero-shot"
 """Every gain is measured against the untrained model answering with the intent list."""
 HELPER_KINDS = frozenset({"quantize", "teacher-labels"})
 QUIZZES = ("hellaswag", "piqa")
+QUIZ_NAMES = {"hellaswag": "HellaSwag (everyday scenes)", "piqa": "PIQA (practical tasks)"}
 
 
 @dataclass(frozen=True)
@@ -135,24 +136,57 @@ def chart(rows: list[Row], path: Path) -> None:
         xerr=[r.band * 100 for r in rows],
         color="#4C72B0",
     )
-    left.set_xlabel("Banking77 accuracy, % (bars: 95% band)")
+    left.set_xlabel("Banking77 accuracy, % (black lines: 95% band)")
+    left.set_title("The task: sorting bank messages")
     left.set_yticks(list(positions), names)
     left.invert_yaxis()
-    for offset, quiz, colour in ((-0.2, "hellaswag", "#55A868"), (0.2, "piqa", "#C44E52")):
-        right.barh(
-            [p + offset for p in positions],
-            [r.result["forgetting"][quiz]["accuracy"] * 100 for r in rows],
-            height=0.4,
-            label=quiz,
-            color=colour,
-        )
-    right.set_xlabel("General skills after training, % (forgetting check)")
-    right.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=2)
+    _forgetting_panel(right, rows, positions)
     figure.suptitle("Gemma 3 270M on Banking77: every fine-tuning method")
     figure.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path, dpi=120)
     plt.close(figure)
+
+
+def _forgetting_panel(axis: Any, rows: list[Row], positions: range) -> None:
+    """Each method's change on the two general-skills quizzes, in points against the untrained
+    model, with a grey band for the changes chance alone would give (95%)."""
+    base = next((row for row in rows if row.name == BASELINE), None)
+    if base is None:
+        axis.set_title("General skills: no untrained run to compare with")
+        return
+    widest_chance, widest_change = 0.0, 0.0
+    untrained = []
+    for offset, quiz, colour in ((-0.2, "hellaswag", "#55A868"), (0.2, "piqa", "#C44E52")):
+        before = base.result["forgetting"][quiz]
+        changes = [
+            (r.result["forgetting"][quiz]["accuracy"] - before["accuracy"]) * 100 for r in rows
+        ]
+        chance = max(
+            math.hypot(r.result["forgetting"][quiz]["band"], before["band"]) * 100 for r in rows
+        )
+        widest_chance = max(widest_chance, chance)
+        widest_change = max(widest_change, *(abs(c) for c in changes))
+        axis.barh(
+            [p + offset for p in positions],
+            changes,
+            height=0.4,
+            label=QUIZ_NAMES[quiz],
+            color=colour,
+        )
+        untrained.append(f"{QUIZ_NAMES[quiz]} {before['accuracy']:.1%}")
+    axis.axvspan(
+        -widest_chance, widest_chance, color="grey", alpha=0.2, label="within chance (95%)"
+    )
+    axis.axvline(0, color="black", linewidth=1)
+    limit = max(widest_chance, widest_change) * 1.3
+    axis.set_xlim(-limit, limit)
+    axis.set_title("General skills: change from the untrained model")
+    axis.set_xlabel(
+        "Points gained or lost on two common-sense quizzes\nUntrained model: "
+        + ", ".join(untrained)
+    )
+    axis.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
 
 
 def build_report(
