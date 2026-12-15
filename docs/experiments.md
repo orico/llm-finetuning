@@ -42,7 +42,44 @@
 
 ### Results
 
-None yet.
+Produced by `ftbench report configs/experiments/main.yaml` on 2026-12-15; the full table with macro-F1 (the average of each intent's score), unreadable answers and run ids is in [reports/main.md](../reports/main.md), and the README has the chart and a summary of what it shows.
+
+| Method | Accuracy (± 95% band) | Gain over zero-shot, points | Unreadable answers (of 1,000) | HellaSwag / PIQA change, points |
+|---|---|---|---|---|
+| Zero-shot | 1.3% ± 0.7 | — | 0 | — |
+| Five examples | 11.3% ± 2.0 | +10.0 | 692 | 0.0 / 0.0 |
+| Full fine-tuning | 79.4% ± 2.5 | +78.1 | 30 | +1.4 / +0.8 |
+| Last 4 layers | 73.7% ± 2.7 | +72.4 | 52 | −0.2 / +2.2 |
+| Continued pre-training, then LoRA | 71.8% ± 2.8 | +70.5 | 40 | −0.2 / −1.0 |
+| DPO | 69.5% ± 2.9 | +68.2 | 44 | +0.6 / +1.0 |
+| GRPO | 68.4% ± 2.9 | +67.1 | 48 | +0.6 / +1.0 |
+| LoRA | 68.2% ± 2.9 | +66.9 | 49 | +0.8 / +0.8 |
+| DoRA | 67.7% ± 2.9 | +66.4 | 53 | +0.8 / +0.8 |
+| ORPO | 59.2% ± 3.0 | +57.9 | 172 | −1.4 / −1.2 |
+| QLoRA | 45.5% ± 3.1 | +44.2 | 267 | −0.8 / −0.4 |
+| Distillation | 44.7% ± 3.1 | +43.4 | 45 | +0.6 / +1.0 |
+| KTO | 25.9% ± 2.7 | +24.6 | 684 | +0.8 / +2.8 |
+| IA3 | 15.7% ± 2.3 | +14.4 | 751 | +0.2 / +2.0 |
+| Prompt tuning | 7.9% ± 1.7 | +6.6 | 888 | −1.6 / −1.4 |
+
+**The fallback rule** (switch to Qwen3-0.6B if neither LoRA nor full fine-tuning beats zero-shot by more than 5 points) was not triggered: LoRA gained 66.9 points and full fine-tuning 78.1.
+
+**Things that changed the numbers, and what was done**
+
+| What happened | Effect | What was done |
+|---|---|---|
+| The scorer could not read two official intent names, `Refund_not_showing_up` and `reverted_card_payment?`, which are not in clean form | Every run lost the messages of those two intents: 0 to 2 points each (for example full fine-tuning 77.4% → 79.4%) | Scorer fixed; the report scores every run again from its saved answers, and each run's own `result.json` keeps the original numbers. The bug also touched three things that ran before the fix: the teacher's labels for distillation (its answers for those two intents were dropped as unreadable), the first DPO run's choice of mistakes, and the first GRPO run's reward. Distillation was not rerun |
+| DPO and GRPO first trained at LoRA's learning rate, 2e-4 | DPO fell to 2.7% (954 unreadable answers such as `why_verify_why_not_getting_...`); GRPO to 50.5% | Rerun at 5e-6 and 1e-5 (decision 0008). The first runs are kept: `20261215T094741Z-dpo-a072fc1e`, `20261215T100345Z-grpo-545295ee` |
+| The governor stopped ORPO for memory and restarted it at once, 51 times in 25 minutes | ORPO saved 55 checkpoints (4.1 GB), and its recorded training time (0.6 min) is only the last piece | Governor now waits 1 to 15 minutes after a memory stop; stage times now add every attempt. ORPO was not rerun: each restart resumed from the last saved step, so its training is complete |
+| Other programs on the Mac changed how busy it was | The same LoRA training took 167 s in the first run and 420 s in the rerun | Times are measured on a shared Mac and are only a rough guide |
+
+**Reproduce check.** `ftbench reproduce` reran LoRA (`20261215T060242Z-lora-a04821db`) as `20261215T101132Z-lora-5b25da11` from newer code (allowed with `--allow-code-change` and recorded). `ftbench compare`: accuracy 66.8% in both (scored before the scorer fix), macro-F1 0.675 in both, HellaSwag 32.2% and PIQA 68.6% in both. Verdict: reproduced, with every score identical.
+
+**Not done**
+
+| Planned item | Why not |
+|---|---|
+| Measuring whether two GPU jobs at once finish sooner than one after another | Other agents' programs left 6.8–14.0 GB of the 24 GB free while the runs went, and a single run already needs about 4 GB plus the 2.5 GB floor; two at once would have been stopped for memory. `max_gpu_jobs` stays 1 |
 
 ## Optional suggestions
 

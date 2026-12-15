@@ -48,6 +48,6 @@ flowchart LR
 | `governor` | Queue (SQLite), resource sampling, pure decision rules, process supervisor, control actions, daemon loop, launcher | `Queue`, `decide()`, `Governor.tick()`, `ftbench governor …` | built |
 | `stopping` | The polite stop: SIGTERM sets a flag that jobs check at safe points | `stop_requested()`, `raise_if_stop_requested()` | built |
 | `reproduce` | Rerun any job from its saved spec after checking the code; compare scores within noise bands | `reproduce()`, `compare_results()` | built |
-| `report` | Results table and chart | `build_report(experiment)` | planned |
+| `report` | Results table and chart from the newest finished run of each method, scored again from saved answers | `build_report(runs_dir, experiment_file, out_dir, parse)` | built |
 
 Details: [governor.md](governor.md), [reproducibility.md](reproducibility.md).
