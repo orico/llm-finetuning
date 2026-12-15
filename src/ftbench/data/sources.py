@@ -21,7 +21,11 @@ class DataSource:
 BANKING77 = DataSource("banking77", "PolyAI/banking77", "1846984189f2bc0ac51c6fc3a600fa9e1714e0c6")
 HELLASWAG = DataSource("hellaswag", "Rowan/hellaswag", "218ec52e09a7e7462a5400043bb9a69a41d06b76")
 PIQA = DataSource("piqa", "baber/piqa", "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1")
-SOURCES = (BANKING77, HELLASWAG, PIQA)
+SQL_CREATE_CONTEXT = DataSource(
+    "sql-create-context", "b-mc2/sql-create-context", "9d80a6a118b838d9defc3798d659a54a2ac2ff37"
+)
+"""Text-to-SQL: 78,577 questions with their table descriptions and SQL answers (CC BY 4.0)."""
+SOURCES = (BANKING77, HELLASWAG, PIQA, SQL_CREATE_CONTEXT)
 
 
 def local_dir(source: DataSource, settings: Settings) -> Path:

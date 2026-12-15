@@ -5,11 +5,13 @@ from collections.abc import Callable
 from ftbench.settings import Settings
 from ftbench.tasks.banking77 import Banking77
 from ftbench.tasks.base import Task
+from ftbench.tasks.sql_create_context import SqlCreateContext
 
 DEFAULT_TASK = "banking77"
 
 TASKS: dict[str, Callable[[Settings], Task]] = {
     Banking77.name: Banking77,
+    SqlCreateContext.name: SqlCreateContext,
 }
 
 

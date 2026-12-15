@@ -95,3 +95,36 @@ def make_splits(
     spare = sorted(set(left) - set(check))
     test = balanced_sample(test_labels, test_size, rng)
     return Splits(tuple(train), tuple(check), tuple(spare), tuple(test), seed)
+
+
+def make_grouped_splits(
+    groups: Sequence[Sequence[int]],
+    *,
+    train_size: int,
+    check_size: int,
+    test_size: int,
+    seed: int,
+) -> Splits:
+    """Splits from a dataset with one file and no labels to balance. Rows that share a group
+    (for example the same question about the same table) always land in the same list, so a
+    test question never also appears in training. Groups are taken in a seeded random order;
+    a group that would overflow a list goes to the next one, and the rest is the spare pool."""
+    order = list(range(len(groups)))
+    random.Random(seed).shuffle(order)
+    sizes = {"test": test_size, "train": train_size, "check": check_size}
+    filled: dict[str, list[int]] = {name: [] for name in sizes}
+    spare: list[int] = []
+    for index in order:
+        rows = list(groups[index])
+        target = next((n for n in sizes if len(filled[n]) + len(rows) <= sizes[n]), None)
+        (filled[target] if target else spare).extend(rows)
+    short = {n: len(filled[n]) for n in sizes if len(filled[n]) < sizes[n]}
+    if short:
+        raise ValueError(f"not enough rows: {short} of {sizes}")
+    return Splits(
+        tuple(sorted(filled["train"])),
+        tuple(sorted(filled["check"])),
+        tuple(sorted(spare)),
+        tuple(sorted(filled["test"])),
+        seed,
+    )
