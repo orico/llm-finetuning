@@ -8,7 +8,10 @@ from ftbench.generation import Generator, HfGenerator, MlxGenerator
 from ftbench.models import ModelInfo, local_files, quantized_dir
 from ftbench.runs import RunFolder
 from ftbench.settings import Settings
-from ftbench.weights import WeightsMethod, plan
+from ftbench.weights import WeightsMethod
+
+ADAPTER_CONFIG = "adapter_config.json"
+"""Present when the trained weights are add-ons; a full trained copy has config.json instead."""
 
 
 @dataclass(frozen=True)
@@ -26,9 +29,9 @@ class TrainedModel:
             return self.base_dir, None
         if self.weights is WeightsMethod.QLORA:
             return self.folder.path / "fused", None
-        if plan(self.weights, str(self.base_dir)).peft_config is None:
-            return self.folder.weights_dir, None
-        return self.base_dir, self.folder.weights_dir
+        if (self.folder.weights_dir / ADAPTER_CONFIG).exists():
+            return self.base_dir, self.folder.weights_dir
+        return self.folder.weights_dir, None
 
     def generator(self, *, batch_size: int, max_new_tokens: int) -> Generator:
         if self.weights is WeightsMethod.QLORA:
@@ -49,7 +52,10 @@ class TrainedModel:
 
 
 def trained_model(
-    model: ModelInfo, weights: WeightsMethod | None, folder: RunFolder, settings: Settings
+    model: ModelInfo,
+    weights: WeightsMethod | None,
+    folder: RunFolder,
+    settings: Settings,
 ) -> TrainedModel:
     return TrainedModel(
         base_dir=local_files(model, settings),

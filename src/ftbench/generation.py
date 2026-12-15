@@ -120,3 +120,44 @@ class MlxGenerator:
             if progress is not None:
                 progress(len(answers))
         return answers
+
+
+class OllamaGenerator:
+    """Greedy answers from a model served by Ollama (the local model runner), one at a time."""
+
+    def __init__(self, model: str, *, max_new_tokens: int, seed: int, timeout_s: float) -> None:
+        self.model = model
+        self.max_new_tokens = max_new_tokens
+        self.seed = seed
+        self.timeout_s = timeout_s
+
+    def answer(
+        self, chats: Sequence[Messages], progress: Callable[[int], None] | None = None
+    ) -> list[str]:
+        import json
+        from urllib.request import Request, urlopen
+
+        from ftbench.data.ollama import OLLAMA_API
+
+        answers: list[str] = []
+        for chat in chats:
+            body = {
+                "model": self.model,
+                "messages": chat,
+                "stream": False,
+                "options": {
+                    "temperature": 0,
+                    "seed": self.seed,
+                    "num_predict": self.max_new_tokens,
+                },
+            }
+            request = Request(
+                f"{OLLAMA_API}/chat",
+                data=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json"},
+            )
+            with urlopen(request, timeout=self.timeout_s) as response:
+                answers.append(json.load(response)["message"]["content"])
+            if progress is not None:
+                progress(len(answers))
+        return answers

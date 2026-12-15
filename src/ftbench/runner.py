@@ -42,9 +42,33 @@ def resolve(spec: JobSpec) -> JobSpec:
     return spec.model_copy(update={"params": build_job(spec).params.model_dump(mode="json")})
 
 
+class MissingInputError(LookupError):
+    """A job this one depends on has no finished run."""
+
+
+def latest_finished_run(runs_dir: Path, experiment: str, name: str) -> RunFolder:
+    """The newest finished run of job ``name`` in ``experiment``."""
+    for spec_file in sorted((runs_dir / experiment).glob(f"*-{name}-*/spec.yaml"), reverse=True):
+        folder = RunFolder(spec_file.parent)
+        status = folder.status()
+        if folder.read_spec()["name"] == name and status and status["state"] == RunState.DONE:
+            return folder
+    raise MissingInputError(f"no finished run of {name!r} in experiment {experiment!r}")
+
+
+def resolve_inputs(spec: JobSpec, settings: Settings) -> dict[str, str]:
+    """The run folders of the jobs ``spec`` depends on, fixed now and recorded."""
+    return {
+        name: str(latest_finished_run(settings.runs_dir, spec.experiment, name).path)
+        for name in spec.depends_on
+    }
+
+
 def prepare_run(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFolder:
-    """Check the code, then make the run folder with its resolved spec and provenance."""
+    """Check the code, then make the run folder with its resolved spec, its inputs (the
+    finished runs it depends on) and provenance."""
     spec = resolve(spec)
+    inputs = resolve_inputs(spec, settings)
     job = build_job(spec)
     state = read_code_state(code_root())
     check_code(
@@ -62,7 +86,11 @@ def prepare_run(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFol
         capture_provenance(
             state,
             allowed=allowed,
-            extra={"spec_hash": spec.spec_hash(), "resource_class": job.resource_class.value},
+            extra={
+                "spec_hash": spec.spec_hash(),
+                "resource_class": job.resource_class.value,
+                "inputs": inputs,
+            },
         ),
     )
     return folder
@@ -88,7 +116,9 @@ def execute_run(folder: RunFolder, settings: Settings) -> None:
     tracker.start(spec, folder.run_id)
     tracker.set_status(RunState.RUNNING)
     try:
-        job.execute(JobContext(folder=folder, tracker=tracker, settings=settings))
+        recorded = atomic.read_json(folder.provenance_file).get("inputs", {})
+        inputs = {name: RunFolder(Path(path)) for name, path in recorded.items()}
+        job.execute(JobContext(folder=folder, tracker=tracker, settings=settings, inputs=inputs))
     except StopRequestedError:
         tracker.set_status(RunState.STOPPED)
         raise

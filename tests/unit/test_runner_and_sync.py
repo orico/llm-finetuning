@@ -96,3 +96,20 @@ def test_the_saved_spec_has_every_setting_with_defaults_filled_in(settings: Sett
     assert saved["steps"] == 2
     assert saved["seconds_per_step"] == 0.0
     assert saved["resource_class"] == "cpu"
+
+
+def test_a_dependent_job_records_and_receives_the_finished_run_it_depends_on(
+    settings: Settings,
+) -> None:
+    from ftbench.runner import MissingInputError
+
+    dependent = JobSpec(
+        experiment="test", name="after", kind="plumbing-check", depends_on=("check",)
+    )
+    with pytest.raises(MissingInputError):
+        run_job(dependent, settings, ALLOW_WORKTREE_CODE)
+
+    first = run_job(_spec(), settings, ALLOW_WORKTREE_CODE)
+    second = run_job(dependent, settings, ALLOW_WORKTREE_CODE)
+
+    assert atomic.read_json(second.provenance_file)["inputs"] == {"check": str(first.path)}

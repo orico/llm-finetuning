@@ -1,5 +1,6 @@
 """Training through TRL (Hugging Face) on the Apple GPU: resumable, never deletes a checkpoint."""
 
+import dataclasses
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,7 +11,6 @@ from datasets import Dataset
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
-    PreTrainedModel,
     TrainerCallback,
     TrainerControl,
     TrainerState,
@@ -20,6 +20,7 @@ from transformers.trainer_utils import get_last_checkpoint
 from trl import SFTConfig, SFTTrainer
 
 from ftbench import stopping
+from ftbench.signals import Signal
 from ftbench.tracking import Tracker
 from ftbench.weights import WeightsPlan, count_parameters, freeze_all_but_last_layers
 
@@ -81,10 +82,33 @@ class _SaveAndStopOnRequest(TrainerCallback):
             control.should_training_stop = True
 
 
-def load_trainable_model(model_dir: Path, plan: WeightsPlan) -> PreTrainedModel:
-    model: PreTrainedModel = AutoModelForCausalLM.from_pretrained(
-        model_dir, dtype=torch.float32, attn_implementation="eager"
+@dataclass(frozen=True)
+class StartFrom:
+    """Where training starts when it is not the untrained model."""
+
+    full_dir: Path | None = None
+    """A fully trained copy to start from."""
+    adapter_dir: Path | None = None
+    """Add-on weights of an earlier run."""
+    continue_adapter: bool = False
+    """Keep training those add-ons (continued pre-training, then supervised) instead of
+    merging them into the model and adding fresh ones (DPO and GRPO after run 5)."""
+
+
+def load_trainable_model(model_dir: Path, plan: WeightsPlan, start: StartFrom | None = None) -> Any:
+    """The model to train: the base, or an earlier run merged into it, or an earlier run's
+    add-ons to keep training."""
+    model: Any = AutoModelForCausalLM.from_pretrained(
+        start.full_dir if start and start.full_dir else model_dir,
+        dtype=torch.float32,
+        attn_implementation="eager",
     )
+    if start is not None and start.adapter_dir is not None:
+        from peft import PeftModel
+
+        if start.continue_adapter:
+            return PeftModel.from_pretrained(model, start.adapter_dir, is_trainable=True)
+        model = PeftModel.from_pretrained(model, start.adapter_dir).merge_and_unload()
     if plan.trainable_last_layers is not None:
         freeze_all_but_last_layers(model, plan.trainable_last_layers)
     return model
@@ -122,16 +146,22 @@ def common_arguments(settings: TrainSettings, examples: int, checkpoints: Path) 
     }
 
 
-def fit(trainer: Any, checkpoints: Path, weights_dir: Path, tokenizer_dir: Path) -> TrainResult:
-    """Train (resuming from the last checkpoint if there is one), then save the best weights.
-    A polite stop raises StopRequestedError after its checkpoint is saved."""
+def fit(
+    trainer: Any, checkpoints: Path, weights_dir: Path, tokenizer_dir: Path, *, merge: bool
+) -> TrainResult:
+    """Train (resuming from the last checkpoint if there is one), then save the best weights:
+    add-ons alone, or, with ``merge``, merged into a full copy. A polite stop raises
+    StopRequestedError after its checkpoint is saved."""
     trainer.add_callback(_SaveAndStopOnRequest())
-    last = get_last_checkpoint(str(checkpoints))  # type: ignore[no-untyped-call]
+    last = get_last_checkpoint(str(checkpoints)) if checkpoints.exists() else None  # type: ignore[no-untyped-call]
     trainer.train(resume_from_checkpoint=last)
     stopping.raise_if_stop_requested()
-    trainer.save_model(str(weights_dir))
-    AutoTokenizer.from_pretrained(tokenizer_dir).save_pretrained(str(weights_dir))
     trainable, total = count_parameters(trainer.model)
+    if merge and hasattr(trainer.model, "merge_and_unload"):
+        trainer.model.merge_and_unload().save_pretrained(str(weights_dir))
+    else:
+        trainer.save_model(str(weights_dir))
+    AutoTokenizer.from_pretrained(tokenizer_dir).save_pretrained(str(weights_dir))
     return TrainResult(
         trainable_parameters=trainable,
         total_parameters=total,
@@ -141,29 +171,71 @@ def fit(trainer: Any, checkpoints: Path, weights_dir: Path, tokenizer_dir: Path)
     )
 
 
-def train_supervised(
+GRPO_GENERATIONS = 4
+"""Tries per question in GRPO."""
+GRPO_MAX_ANSWER_TOKENS = 24
+"""Longest intent name is 17 tokens (measured)."""
+
+
+def _trainer_and_config(signal: Signal) -> tuple[Any, Any, dict[str, Any]]:
+    """TRL trainer class, its config class and the signal's own config values."""
+    from trl import DPOConfig, DPOTrainer, GRPOConfig, GRPOTrainer, KTOConfig, KTOTrainer
+    from trl.experimental.orpo import ORPOConfig, ORPOTrainer
+
+    answer_only = {"completion_only_loss": True}
+    choices: dict[Signal, tuple[Any, Any, dict[str, Any]]] = {
+        Signal.SUPERVISED: (SFTTrainer, SFTConfig, answer_only),
+        Signal.DISTILLATION: (SFTTrainer, SFTConfig, answer_only),
+        Signal.CONTINUED_PRETRAINING: (SFTTrainer, SFTConfig, {"dataset_text_field": "text"}),
+        Signal.ORPO: (ORPOTrainer, ORPOConfig, {}),
+        Signal.KTO: (KTOTrainer, KTOConfig, {}),
+        Signal.DPO: (DPOTrainer, DPOConfig, {}),
+        Signal.GRPO: (
+            GRPOTrainer,
+            GRPOConfig,
+            {
+                "num_generations": GRPO_GENERATIONS,
+                "max_completion_length": GRPO_MAX_ANSWER_TOKENS,
+                "eval_strategy": "no",
+                "load_best_model_at_end": False,
+            },
+        ),
+    }
+    return choices[signal]
+
+
+def train_trl(
+    signal: Signal,
     model_dir: Path,
     plan: WeightsPlan,
     train: Dataset,
-    check: Dataset,
+    check: Dataset | None,
     settings: TrainSettings,
     *,
     checkpoints: Path,
     weights_dir: Path,
     tracker: Tracker,
+    start: StartFrom | None = None,
+    reward: Any = None,
+    merge: bool = False,
 ) -> TrainResult:
-    """Supervised fine-tuning: learn the right answer, loss on the answer only."""
-    trainer = SFTTrainer(
-        model=load_trainable_model(model_dir, plan),
-        args=SFTConfig(
-            **common_arguments(settings, len(train), checkpoints),
-            max_length=settings.max_length,
-            completion_only_loss=True,
-        ),
+    """Train with the TRL trainer for ``signal``. Supervised-style signals put the loss on the
+    answer only; continued pre-training on all text; GRPO learns from ``reward``."""
+    trainer_class, config_class, own = _trainer_and_config(signal)
+    arguments = common_arguments(settings, len(train), checkpoints) | own
+    if "max_length" in {field.name for field in dataclasses.fields(config_class)}:
+        arguments["max_length"] = settings.max_length
+    if check is None:
+        arguments |= {"eval_strategy": "no", "load_best_model_at_end": False}
+    keyword: dict[str, Any] = {"reward_funcs": reward} if signal is Signal.GRPO else {}
+    trainer = trainer_class(
+        model=load_trainable_model(model_dir, plan, start),
+        args=config_class(**arguments),
         train_dataset=train,
         eval_dataset=check,
         processing_class=AutoTokenizer.from_pretrained(model_dir),
-        peft_config=plan.peft_config,
+        peft_config=None if start and start.continue_adapter else plan.peft_config,
         callbacks=[_ReportToTracker(tracker)],
+        **keyword,
     )
-    return fit(trainer, checkpoints, weights_dir, model_dir)
+    return fit(trainer, checkpoints, weights_dir, model_dir, merge=merge)

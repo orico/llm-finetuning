@@ -134,7 +134,7 @@ def test_low_memory_stops_the_job_which_resumes_from_its_saved_step(
         ),
     )
 
-    sampler.memory_free_gb = 3
+    sampler.memory_free_gb = 1
     tick_until(governor, lambda: governor.queue.get(job_id).state is JobState.QUEUED)
     sampler.memory_free_gb = 16
     tick_until(governor, lambda: state(governor, job_id) is JobState.DONE)
@@ -219,7 +219,27 @@ def test_a_memory_stop_doubles_the_memory_the_job_is_expected_to_need(
     tick_until(governor, lambda: (governor.queue.get(job_id).peak_memory_bytes or 0) > 0)
     before = governor.queue.get(job_id).peak_memory_bytes or 0
 
-    sampler.memory_free_gb = 3
+    sampler.memory_free_gb = 1
     tick_until(governor, lambda: governor.queue.get(job_id).stop_requested_at is not None)
 
     assert (governor.queue.get(job_id).peak_memory_bytes or 0) >= 2 * before
+
+
+def test_the_doubling_never_goes_above_the_never_measured_figure(
+    settings: Settings, sampler: FakeSampler
+) -> None:
+    capped = settings.model_copy(update={"default_job_memory_gb": 0.001})
+    governor = Governor(capped, Queue(queue_path(capped)), sampler, code_root())
+    try:
+        job_id = submit(governor, "a", steps=200, seconds_per_step=0.1)
+        tick_until(governor, lambda: (governor.queue.get(job_id).peak_memory_bytes or 0) > 0)
+        before = governor.queue.get(job_id).peak_memory_bytes
+
+        sampler.memory_free_gb = 1
+        tick_until(governor, lambda: governor.queue.get(job_id).stop_requested_at is not None)
+
+        after = governor.queue.get(job_id).peak_memory_bytes or 0
+        assert after < 2 * (before or 0), "not doubled past the cap (it may still grow by itself)"
+    finally:
+        for job in governor.queue.jobs(states=[JobState.RUNNING, JobState.FROZEN]):
+            control.cancel(governor.queue, job)

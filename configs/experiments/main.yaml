@@ -26,3 +26,20 @@ jobs:
     params: {list_labels: false, training: {weights: ia3}}
   - name: prompt-tuning
     params: {list_labels: false, training: {weights: prompt-tuning}}
+  - name: teacher
+    kind: teacher-labels
+  - name: distillation
+    depends_on: [teacher]
+    params: {list_labels: false, training: {signal: distillation, weights: lora, labels_from: teacher}}
+  - name: continued-pretraining
+    params: {list_labels: false, training: {signal: continued-pretraining, weights: lora, spare_messages: 3000}}
+  - name: orpo
+    params: {list_labels: false, training: {signal: orpo, weights: lora}}
+  - name: kto
+    params: {list_labels: false, training: {signal: kto, weights: lora}}
+  - name: dpo
+    depends_on: [lora]
+    params: {list_labels: false, training: {signal: dpo, weights: lora, start_from: lora, spare_messages: 1000}}
+  - name: grpo
+    depends_on: [lora]
+    params: {list_labels: false, training: {signal: grpo, weights: lora, start_from: lora, spare_messages: 300, epochs: 1}}

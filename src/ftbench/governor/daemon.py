@@ -16,6 +16,7 @@ from ftbench.governor import control, supervisor
 from ftbench.governor.policy import Action, ActionKind, Limits, decide
 from ftbench.governor.queue import ACTIVE_STATES, FrozenBy, JobRecord, JobState, Queue
 from ftbench.governor.resources import (
+    BYTES_PER_GB,
     CpuMonitor,
     MachineSampler,
     Sampler,
@@ -100,8 +101,12 @@ class Governor:
             # Memory the Apple GPU uses does not show in a process's resident memory, so
             # the measured peak understates GPU jobs. Each memory stop doubles what the
             # job is expected to need, so it is not restarted into the same shortage.
+            # Capped at the never-measured figure, so memory other programs take cannot
+            # lock a job out for good.
             if job.peak_memory_bytes:
-                self.queue.update(job.id, peak_memory_bytes=job.peak_memory_bytes * 2)
+                ceiling = int(self.settings.default_job_memory_gb * BYTES_PER_GB)
+                doubled = min(job.peak_memory_bytes * 2, ceiling)
+                self.queue.update(job.id, peak_memory_bytes=max(doubled, job.peak_memory_bytes))
         elif action.kind is ActionKind.BLOCK:
             self.queue.update(
                 job.id, state=JobState.BLOCKED, last_error=action.reason, ended_at=_now()

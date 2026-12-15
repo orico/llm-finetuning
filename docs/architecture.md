@@ -34,11 +34,12 @@ flowchart LR
 | `models` | Short model name → Hugging Face ID pinned to a commit; local copy of those exact files | `get_model(name)`, `local_files(model, settings)` | built |
 | `data` | Pinned dataset sources, full downloads with file manifests, Ollama pulls | `fetch(source)`, `ollama.pull(model)` | built |
 | `tasks` | Banking77: official rows, seeded balanced splits saved as row lists, prompts with or without the intent list, answer parsing | `Banking77`, `parse_label()`, `make_splits()` | built |
-| `signals` | Turn a training signal into a training dataset (supervised: question and right answer) | `Signal`, `supervised()` | built (others in step 9) |
+| `signals` | Turn each training signal into its dataset: question and answer (own or teacher's), raw text, seeded wrong intents, preference pairs, good/bad marks, questions with a reward checker | `Signal`, `supervised()`, `pairs()`, `marked()`, `right_intent_reward()` | built |
+| `jobs/teacher_labels` | The teacher model in Ollama labels the training messages; every answer kept | kind `teacher-labels` | built |
 | `weights` | Turn a weights method into a PEFT configuration or a set of frozen layers; default learning rates | `WeightsMethod`, `plan()` | built |
 | `trainers` | TRL backend (check-set loss, kept checkpoints, resume, polite stop); MLX backend for QLoRA on a 4-bit copy; `dispatch` picks the backend and records the training | `dispatch.train()`, `train_supervised()`, `train_qlora()` | built |
 | `trained_model` | Where a run's answers and forgetting check come from: base model, trained copy, add-on weights, or 4-bit model with QLoRA add-ons | `trained_model()` | built |
-| `generation` | Greedy answers: Transformers (base, trained copy or add-ons) or MLX (4-bit with QLoRA add-ons) | `Generator.answer(chats)`, `HfGenerator`, `MlxGenerator` | built |
+| `generation` | Greedy answers: Transformers (base, trained copy or add-ons), MLX (4-bit with QLoRA add-ons) or Ollama (the teacher) | `Generator.answer(chats)`, `HfGenerator`, `MlxGenerator`, `OllamaGenerator` | built |
 | `evaluation` | Predictions table, accuracy with its 95% band, macro-F1, unreadable count; forgetting-check scoring | `predictions_table()`, `score()`, `forgetting_check()` | built |
 | `forgetting` | Runs the forgetting check in a fresh process (lm-eval deadlocks in a process that already used the model and tokenizer threads) | `run_in_fresh_process()` | built |
 | `pipeline` | Ordered stages of one run; each finished stage leaves a marker and is skipped on resume | `run_stages(folder, tracker, stages)` | built |

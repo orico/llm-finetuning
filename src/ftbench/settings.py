@@ -62,10 +62,15 @@ class Settings(BaseSettings):
         default=30.0, description="How long CPU must stay above the limit before a freeze."
     )
     memory_floor_gb: float = Field(
-        default=4.0, description="Free memory always kept; below it the newest job is stopped."
+        default=2.5,
+        description="Free memory always kept; below it the newest job is stopped. Measured "
+        "need of a run: about 2.2 GB resident, and a 2.9 GB drop in free memory during the "
+        "forgetting check; a higher floor blocked every run while other programs held 17 GB.",
     )
     default_job_memory_gb: float = Field(
-        default=6.0, description="Expected peak memory of a job never measured before."
+        default=4.0,
+        description="Expected peak memory of a job never measured before (measured runs: "
+        "about 2.2 GB resident, plus GPU memory that resident memory does not show).",
     )
     memory_margin: float = Field(
         default=1.2, description="Measured peak memory is multiplied by this when planning."

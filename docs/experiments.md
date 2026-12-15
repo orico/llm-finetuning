@@ -58,3 +58,16 @@ None yet.
 | S8 | Same 15 runs on Qwen3-0.6B | 15 |
 | S9 | Same 15 runs on PubMedQA, SQL or GSM8K | 15 per task |
 | S10 | Export the best model to Ollama | 1 |
+
+### How each training signal's data is made
+
+| Run | Data | Starts from |
+|---|---|---|
+| 10 Distillation | The teacher (`qwen2.5:3b` in Ollama, given the 77 intent names) labels the 1,000 training messages; the small model trains on the teacher's labels. Teacher answers without a readable intent stay in the teacher's table and are left out of training | Untrained model |
+| 11 Continued pre-training | First 1 pass over 3,000 spare-pool messages as plain text (no labels) on LoRA add-ons, then supervised training of the same add-ons | Untrained model |
+| 12 ORPO | Pairs: right intent chosen, a seeded random wrong intent rejected | Untrained model |
+| 13 KTO | Each message twice: right intent marked good, a seeded random wrong one marked bad | Untrained model |
+| 14 DPO | Run 5 answers 1,000 spare-pool messages; each wrong answer, readable or not, becomes a pair (right intent chosen, run 5's exact answer rejected). All its answers are kept in `start_model_mistakes.parquet` | Run 5 merged into the model, fresh LoRA add-ons; saved as a full copy |
+| 15 GRPO | 300 spare-pool messages, 4 tries each, reward 1 when the answer names the right intent, 1 pass | Run 5 merged, fresh LoRA add-ons; saved as a full copy |
+
+A run that depends on another (10 on the teacher, 14 and 15 on run 5) records the exact run folder it used in its `provenance.json`.

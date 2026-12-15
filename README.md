@@ -19,7 +19,7 @@ The main experiment has 15 runs: 2 baselines without training, 7 ways of choosin
 | Run folders, tracking (MLflow), settings, jobs interface, GPU checks of every library | done |
 | Governor (background run supervisor) | done |
 | Data, task, scoring | done |
-| The 15 runs | next: baselines (runs 1–2) |
+| The 15 runs | all defined in `configs/experiments/main.yaml`; running |
 
 Progress and decisions are logged in [WORKLOG.md](WORKLOG.md); work items are GitHub issues under the "Main experiment" milestone.
 
