@@ -9,6 +9,7 @@ from ftbench.config import load_experiment
 from ftbench.evaluation import Z_95
 from ftbench.reproduce import REPRODUCES_TAG
 from ftbench.runs import RunFolder, RunState, atomic
+from ftbench.trainers.dispatch import weight_file_bytes
 
 BASELINE = "zero-shot"
 """Every gain is measured against the untrained model answering with the intent list."""
@@ -22,6 +23,7 @@ class Row:
     signal: str
     weights: str
     run_id: str
+    folder: Path
     result: dict[str, Any]
 
     @property
@@ -60,6 +62,7 @@ def latest_results(runs_dir: Path, experiment_file: Path) -> list[Row]:
                 signal=training.get("signal", "supervised") if training else "none",
                 weights=training.get("weights", "none") if training else "none",
                 run_id=newest.run_id,
+                folder=newest.path,
                 result=atomic.read_json(newest.result_file),
             )
         )
@@ -90,7 +93,7 @@ def markdown(rows: list[Row]) -> str:
             change = value - base.result["forgetting"][quiz]["accuracy"] if base else 0.0
             quizzes.append(f"{value:.1%} ({change * 100:+.1f})")
         share = training.get("trainable_share")
-        size = training.get("weights_bytes")
+        size = weight_file_bytes(RunFolder(row.folder).weights_dir) if training else None
         seconds = row.result.get("seconds", {}).get("train")
         lines.append(
             f"| {row.name} | {row.signal} | {row.weights} "

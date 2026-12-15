@@ -15,6 +15,8 @@ def write_run(
     )
     atomic.write_json(folder.provenance_file, {})
     folder.set_status(state)
+    (folder.weights_dir / "adapter.safetensors").write_bytes(b"0" * 1_000_000)
+    (folder.weights_dir / "tokenizer.json").write_bytes(b"0" * 5_000_000)
     atomic.write_json(
         folder.result_file,
         {
@@ -78,5 +80,6 @@ def test_table_shows_gain_beyond_noise_and_the_report_files_are_written(tmp_path
 
     assert "+69.0 (beyond noise)" in table
     assert "1.400%" in table
+    assert "| 1.0 MB |" in table, "only weight files count, not the tokenizer"
     assert markdown_file.read_text().startswith("# Results: main")
     assert figure.stat().st_size > 0

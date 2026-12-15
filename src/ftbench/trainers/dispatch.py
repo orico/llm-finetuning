@@ -63,12 +63,13 @@ def train(request: TrainingRequest) -> dict[str, Any]:
         **extra,
         "trainable_share": result.trainable_parameters / result.total_parameters,
         "learning_rate": request.settings.learning_rate,
-        "weights_bytes": _bytes(request.folder.weights_dir),
+        "weights_bytes": weight_file_bytes(request.folder.weights_dir),
     }
 
 
-def _bytes(folder: Path) -> int:
-    return sum(f.stat().st_size for f in folder.rglob("*") if f.is_file())
+def weight_file_bytes(folder: Path) -> int:
+    """Size of the weight files only (*.safetensors), not the tokenizer saved beside them."""
+    return sum(f.stat().st_size for f in folder.rglob("*.safetensors"))
 
 
 def _examples(request: TrainingRequest) -> tuple[list[Example], list[Example]]:
