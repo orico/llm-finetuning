@@ -37,6 +37,8 @@ class Limits:
     memory_floor_bytes: int
     default_job_memory_bytes: int
     memory_margin: float
+    memory_retry_s: float
+    memory_retry_max_s: float
     disk_floor_bytes: int
     default_job_disk_bytes: int
     max_jobs: dict[ResourceClass, int]
@@ -50,6 +52,8 @@ class Limits:
             memory_floor_bytes=int(settings.memory_floor_gb * BYTES_PER_GB),
             default_job_memory_bytes=int(settings.default_job_memory_gb * BYTES_PER_GB),
             memory_margin=settings.memory_margin,
+            memory_retry_s=settings.memory_retry_s,
+            memory_retry_max_s=settings.memory_retry_max_s,
             disk_floor_bytes=int(settings.disk_floor_gb * BYTES_PER_GB),
             default_job_disk_bytes=int(settings.default_job_disk_gb * BYTES_PER_GB),
             max_jobs={
@@ -89,6 +93,11 @@ def expected_memory(job: JobRecord, peaks: dict[str, int], limits: Limits) -> in
     return int(measured * limits.memory_margin)
 
 
+def memory_retry_wait(memory_stops: int, limits: Limits) -> float:
+    """Seconds a job waits after its ``memory_stops``-th memory stop: doubling, capped."""
+    return float(min(limits.memory_retry_s * 2 ** (memory_stops - 1), limits.memory_retry_max_s))
+
+
 def _may_start(
     job: JobRecord,
     jobs: list[JobRecord],
@@ -96,6 +105,8 @@ def _may_start(
     peaks: dict[str, int],
     limits: Limits,
 ) -> bool:
+    if job.start_after is not None and snapshot.wall_time < job.start_after:
+        return False
     state_of = {other.id: other.state for other in jobs}
     if any(state_of.get(dep) is not JobState.DONE for dep in job.depends_on):
         return False

@@ -56,6 +56,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     cancel_requested INTEGER NOT NULL DEFAULT 0,
     stop_requested_at REAL,
     peak_memory_bytes INTEGER,
+    memory_stops INTEGER NOT NULL DEFAULT 0,
+    start_after REAL,
     allow_dirty INTEGER NOT NULL,
     allow_unmerged INTEGER NOT NULL,
     tags TEXT NOT NULL,
@@ -66,6 +68,12 @@ CREATE TABLE IF NOT EXISTS jobs (
 );
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
+
+ADDED_COLUMNS = {
+    "memory_stops": "INTEGER NOT NULL DEFAULT 0",
+    "start_after": "REAL",
+}
+"""Columns added after the first queues were made; an older queue file gets them on open."""
 
 
 @dataclass(frozen=True)
@@ -87,6 +95,10 @@ class JobRecord:
     cancel_requested: bool
     stop_requested_at: float | None
     peak_memory_bytes: int | None
+    memory_stops: int
+    """How often the governor stopped this job for lack of memory."""
+    start_after: float | None
+    """Seconds since 1970 before which the job may not start (set by a memory stop)."""
     allow_dirty: bool
     allow_unmerged: bool
     tags: dict[str, str]
@@ -113,6 +125,8 @@ class JobRecord:
             cancel_requested=bool(row["cancel_requested"]),
             stop_requested_at=row["stop_requested_at"],
             peak_memory_bytes=row["peak_memory_bytes"],
+            memory_stops=row["memory_stops"],
+            start_after=row["start_after"],
             allow_dirty=bool(row["allow_dirty"]),
             allow_unmerged=bool(row["allow_unmerged"]),
             tags=json.loads(row["tags"]),
@@ -137,6 +151,10 @@ class Queue:
         try:
             setup.execute("PRAGMA journal_mode=WAL")  # not allowed inside a transaction
             setup.executescript(SCHEMA)
+            present = {row[1] for row in setup.execute("PRAGMA table_info(jobs)")}
+            for column, definition in ADDED_COLUMNS.items():
+                if column not in present:
+                    setup.execute(f"ALTER TABLE jobs ADD COLUMN {column} {definition}")
         finally:
             setup.close()
 

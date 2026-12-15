@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 from ftbench.config import JobSpec
-from ftbench.governor.policy import Action, ActionKind, Limits, decide
+from ftbench.governor.policy import Action, ActionKind, Limits, decide, memory_retry_wait
 from ftbench.governor.queue import FrozenBy, JobRecord, JobState
 from ftbench.governor.resources import BYTES_PER_GB, Snapshot
 from ftbench.jobs import ResourceClass
@@ -14,12 +14,15 @@ LIMITS = Limits(
     memory_floor_bytes=4 * GB,
     default_job_memory_bytes=6 * GB,
     memory_margin=1.2,
+    memory_retry_s=60,
+    memory_retry_max_s=900,
     disk_floor_bytes=5 * GB,
     default_job_disk_bytes=2 * GB,
     max_jobs={ResourceClass.GPU: 1, ResourceClass.CPU: 2},
 )
 CALM = Snapshot(
     time=100,
+    wall_time=1_000_000,
     cpu_percent=20,
     cpu_over_limit_since=None,
     memory_free_bytes=16 * GB,
@@ -44,6 +47,8 @@ def job(job_id: int, state: JobState = JobState.QUEUED, **fields: object) -> Job
         cancel_requested=False,
         stop_requested_at=None,
         peak_memory_bytes=None,
+        memory_stops=0,
+        start_after=None,
         allow_dirty=False,
         allow_unmerged=False,
         tags={},
@@ -142,3 +147,20 @@ def test_pause_stops_new_starts_but_still_thaws() -> None:
     assert run(CALM, [job(1)], paused=True) == []
     frozen = [job(2, JobState.FROZEN, frozen_by=FrozenBy.CPU)]
     assert [a.kind for a in run(CALM, frozen, paused=True)] == [ActionKind.THAW]
+
+
+def test_a_job_stopped_for_memory_waits_before_it_starts_again() -> None:
+    waiting = job(1, start_after=CALM.wall_time + 30)
+
+    assert run(CALM, [waiting]) == []
+    assert run(replace(CALM, wall_time=CALM.wall_time + 31), [waiting])[0].kind is ActionKind.START
+
+
+def test_the_wait_after_a_memory_stop_doubles_up_to_its_cap() -> None:
+    assert [memory_retry_wait(stops, LIMITS) for stops in (1, 2, 3, 5, 9)] == [
+        60,
+        120,
+        240,
+        900,
+        900,
+    ]

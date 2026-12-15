@@ -2,7 +2,9 @@ from ftbench.governor.resources import CpuMonitor, Reading
 
 
 def reading(time: float, cpu: float) -> Reading:
-    return Reading(time=time, cpu_percent=cpu, memory_free_bytes=1, disk_free_bytes=1)
+    return Reading(
+        time=time, wall_time=time, cpu_percent=cpu, memory_free_bytes=1, disk_free_bytes=1
+    )
 
 
 def test_average_covers_only_the_window_and_over_limit_time_is_remembered() -> None:

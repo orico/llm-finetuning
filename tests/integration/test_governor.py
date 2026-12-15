@@ -34,6 +34,7 @@ class FakeSampler:
     def read(self) -> Reading:
         return Reading(
             time=time.monotonic(),
+            wall_time=time.time(),
             cpu_percent=self.cpu_percent,
             memory_free_bytes=int(self.memory_free_gb * BYTES_PER_GB),
             disk_free_bytes=80 * BYTES_PER_GB,
