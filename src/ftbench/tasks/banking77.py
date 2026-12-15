@@ -64,6 +64,8 @@ class Banking77:
     """An intent name is at most a handful of tokens."""
     max_length = 128
     """Question and intent name fit well inside this (decision 0007)."""
+    batch_size = 8
+    gradient_accumulation = 1
     has_label_list = True
 
     def __init__(self, settings: Settings) -> None:

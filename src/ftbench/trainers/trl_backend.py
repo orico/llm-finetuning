@@ -35,6 +35,10 @@ class TrainSettings:
     epochs: float
     learning_rate: float
     batch_size: int
+    """Messages per forward pass."""
+    gradient_accumulation: int
+    """Passes added up before each update: batch 4 x 2 updates on the same 8 messages as
+    batch 8 x 1 with about half the memory (measured need on text-to-SQL, decision 0010)."""
     max_length: int
     """Longest training sequence in tokens (the task's)."""
     answer_tokens: int
@@ -124,13 +128,14 @@ def steps_per_epoch(examples: int, batch_size: int) -> int:
 
 def common_arguments(settings: TrainSettings, examples: int, checkpoints: Path) -> dict[str, Any]:
     """Arguments every TRL trainer of the bench shares."""
-    per_epoch = steps_per_epoch(examples, settings.batch_size)
+    per_epoch = steps_per_epoch(examples, settings.batch_size * settings.gradient_accumulation)
     total = math.ceil(per_epoch * settings.epochs)
     every = max(1, per_epoch // settings.evaluations_per_epoch)
     return {
         "output_dir": str(checkpoints),
         "num_train_epochs": settings.epochs,
         "per_device_train_batch_size": settings.batch_size,
+        "gradient_accumulation_steps": settings.gradient_accumulation,
         "per_device_eval_batch_size": settings.batch_size,
         "learning_rate": settings.learning_rate,
         "lr_scheduler_type": "linear",
