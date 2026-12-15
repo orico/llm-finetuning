@@ -1,5 +1,5 @@
 """Training through TRL (Hugging Face) on the Apple GPU: resumable; no checkpoint is deleted
-during training (a finished run's are deleted afterwards, decision 0009)."""
+during training; an ended experiment's are deleted by a command (decision 0009)."""
 
 import dataclasses
 import math

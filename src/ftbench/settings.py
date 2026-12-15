@@ -95,12 +95,6 @@ class Settings(BaseSettings):
         default=4, description="CPU threads each job may use (8 of 10 cores for 2 jobs)."
     )
     tick_s: float = Field(default=2.0, description="Seconds between governor checks.")
-    keep_checkpoints: bool = Field(
-        default=False,
-        description="Keep a run's checkpoints after it has finished in full. By default they "
-        "are deleted then (Ori, 2026-12-15): they only serve to resume a stopped run, and "
-        "full fine-tuning alone left 27 GB of them.",
-    )
     stop_grace_s: float = Field(
         default=120.0, description="Seconds a stopped job gets to save before it is killed."
     )

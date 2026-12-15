@@ -80,7 +80,7 @@ def test_qlora_run_trains_on_a_4_bit_copy_and_answers_through_mlx(bench_home: Pa
     assert 0 < result["training"]["trainable_share"] < 0.05
     assert (folder.weights_dir / "adapters.safetensors").exists()
     assert (folder.path / "fused" / "config.json").exists()
-    assert len(list(folder.checkpoints_dir.glob("*_adapters.safetensors"))) >= 2
+    assert len(list(folder.checkpoints_dir.glob("*_adapters.safetensors"))) >= 2, "kept"
 
 
 def test_zero_shot_on_the_4_bit_copy_answers_through_mlx_and_checks_a_full_copy(
