@@ -52,6 +52,11 @@ python_version = "3.12"
 strict = true
 files = ["src"]
 
+[[tool.mypy.overrides]]
+# Libraries that ship no type information.
+module = ["datasets", "datasets.*", "lm_eval", "lm_eval.*", "mlx_lm", "mlx_lm.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Tests import the code of the checkout they run in, never what the shared .venv points at.

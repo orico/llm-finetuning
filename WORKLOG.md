@@ -2,6 +2,31 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-15 — step 4, data and the Banking77 task
+
+**Changed** (pull request for issue #4)
+
+| Item | State |
+|---|---|
+| `ftbench data fetch`: Banking77, HellaSwag, PIQA at pinned commits, every file kept with hashes; Gemma files; the Ollama teacher; Banking77 splits made once; token counts | Built, run in a temporary folder |
+| Banking77 task: prompts with or without the 77 intent names, answer parser that keeps unreadable answers with a reason | Built, with tests |
+| Decision 0006: trained models get a short question | Written |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Download of the three datasets | 18 s, 39 MB (Banking77 391 KB, HellaSwag 35.9 MB, PIQA 3.4 MB) | `time ftbench run … data-fetch` into a temporary folder, Ollama skipped |
+| Splits | 1,000 training, 300 check, 8,703 spare, 1,000 test; the same on a second run | `data/splits/banking77.json` |
+| Tokens | Message 14.4 on average (longest 97); intent name 6.9 (17); question with the intent list 562; with 5 solved examples 693 (3,403 before the fix); short question 39 | Gemma tokenizer and chat format |
+
+**Problems found and fixed**
+
+| Problem | Fix |
+|---|---|
+| The 5-example question repeated the 77-name list in every example: 3,403 tokens | Examples are later turns of one chat: 693 tokens |
+| Counting tokens with `apply_chat_template(tokenize=True)` gave 2: in transformers 5 it returns a dictionary | Render the chat as text, then tokenize |
+
 ## 2026-12-15 — step 3, the governor
 
 **Changed** (pull request for issue #3)

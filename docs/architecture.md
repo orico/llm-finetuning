@@ -32,7 +32,8 @@ flowchart LR
 | `tracking` | File tracker (source of truth), MLflow tracker (viewer), fan-out that switches off a failing mirror, sync of missed runs | `Tracker`, `build_tracker()`, `sync_runs()` | built |
 | `mlflow_server` | Start, stop and inspect the local MLflow server | `start()`, `stop()`, `status()` | built |
 | `models` | Short model name → Hugging Face ID pinned to a commit; local copy of those exact files | `get_model(name)`, `local_files(model, settings)` | built |
-| `tasks` | Load and split data; build prompts; score one answer | `Task` | planned |
+| `data` | Pinned dataset sources, full downloads with file manifests, Ollama pulls | `fetch(source)`, `ollama.pull(model)` | built |
+| `tasks` | Banking77: official rows, seeded balanced splits saved as row lists, prompts with or without the intent list, answer parsing | `Banking77`, `parse_label()`, `make_splits()` | built |
 | `signals` | Build training data per training signal | `Signal.build(task, spec)` | planned |
 | `weights` | Build the weights-method config (PEFT or MLX) | `WeightsMethod.config(spec)` | planned |
 | `trainers` | Train with checkpoints and resume; TRL and MLX backends | `Trainer.train(...)` | planned |

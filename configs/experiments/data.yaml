@@ -1,0 +1,6 @@
+# Downloads every dataset and model the bench uses and makes the Banking77 splits.
+# Run with: ftbench data fetch
+experiment: data
+jobs:
+  - name: fetch
+    kind: data-fetch

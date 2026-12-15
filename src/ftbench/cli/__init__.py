@@ -3,11 +3,12 @@
 import typer
 
 from ftbench import __version__
-from ftbench.cli import governor_cmd, jobs_cmd, mlflow_cmd, run_cmd, selftest_cmd
+from ftbench.cli import data_cmd, governor_cmd, jobs_cmd, mlflow_cmd, run_cmd, selftest_cmd
 
 app = typer.Typer(help="Compare LLM fine-tuning methods.", no_args_is_help=True)
 app.add_typer(mlflow_cmd.app, name="mlflow")
 app.add_typer(governor_cmd.app, name="governor")
+app.add_typer(data_cmd.app, name="data")
 for command in (
     jobs_cmd.submit,
     jobs_cmd.status,
