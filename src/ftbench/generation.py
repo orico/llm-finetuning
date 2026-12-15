@@ -88,14 +88,21 @@ class HfGenerator:
 
 
 class MlxGenerator:
-    """Greedy answers through Apple's MLX: the 4-bit model with its QLoRA add-ons."""
+    """Greedy answers through Apple's MLX: the 4-bit model, with QLoRA add-ons if given."""
 
     def __init__(
-        self, quantized_dir: Path, adapter_dir: Path, *, batch_size: int, max_new_tokens: int
+        self,
+        quantized_dir: Path,
+        adapter_dir: Path | None,
+        *,
+        batch_size: int,
+        max_new_tokens: int,
     ) -> None:
         from mlx_lm import load
 
-        loaded: Any = load(str(quantized_dir), adapter_path=str(adapter_dir))
+        loaded: Any = load(
+            str(quantized_dir), adapter_path=str(adapter_dir) if adapter_dir else None
+        )
         self.model, self.tokenizer = loaded[0], loaded[1]
         self.batch_size = batch_size
         self.max_new_tokens = max_new_tokens

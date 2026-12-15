@@ -9,6 +9,9 @@ jobs:
     params: {shots: 0, list_labels: true}
   - name: five-shot
     params: {shots: 5, list_labels: true}
+  - name: zero-shot-4bit
+    depends_on: [quantize]
+    params: {shots: 0, list_labels: true, quantized: true}
   - name: lora
     params: {list_labels: false, training: {weights: lora}}
   - name: full

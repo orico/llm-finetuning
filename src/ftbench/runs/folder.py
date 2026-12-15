@@ -113,6 +113,12 @@ class RunFolder:
         return self.path / "weights"
 
     @property
+    def full_precision_dir(self) -> Path:
+        """A full-precision copy of a 4-bit model (with any QLoRA add-ons merged in), for
+        Transformers and lm-eval, which cannot read MLX's 4-bit files."""
+        return self.path / "fused"
+
+    @property
     def checkpoints_dir(self) -> Path:
         return self.path / "checkpoints"
 

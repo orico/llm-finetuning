@@ -36,6 +36,8 @@ Checked by `ftbench selftest` on 2026-12-15 (MacBook Air M4, Apple GPU): one tra
 
 PEFT's own 4-bit path needs bitsandbytes, which calls NVIDIA-only code, so QLoRA uses MLX.
 
+**The 4-bit baseline (job `zero-shot-4bit`).** QLoRA trains on a compressed copy of the model, not on the original, so its fair starting point is that copy untrained. This baseline asks the 4-bit copy the zero-shot question (the 77 intent names listed, no training) through MLX, the same way QLoRA's answers are written. The forgetting check needs Transformers files, which cannot hold MLX's 4-bit numbers, so the copy is first written back at full precision with `mlx_lm convert --dequantize`; its rounding is kept, as with QLoRA's merged copy.
+
 ## Forgetting check
 
 | Fact | Value | How measured |

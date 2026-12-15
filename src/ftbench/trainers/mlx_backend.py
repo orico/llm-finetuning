@@ -25,8 +25,7 @@ ADAPTER_FILE = "adapters.safetensors"
 ADAPTER_CONFIG = "adapter_config.json"
 
 
-def quantize(model_dir: Path, target: Path) -> None:
-    """A 4-bit copy of the pinned model, made with `mlx_lm convert -q`."""
+def _convert(source: Path, target: Path, *options: str) -> None:
     subprocess.run(
         [
             sys.executable,
@@ -34,15 +33,24 @@ def quantize(model_dir: Path, target: Path) -> None:
             "mlx_lm",
             "convert",
             "--hf-path",
-            str(model_dir),
+            str(source),
             "--mlx-path",
             str(target),
-            "-q",
-            "--q-bits",
-            str(QUANT_BITS),
+            *options,
         ],
         check=True,
     )
+
+
+def quantize(model_dir: Path, target: Path) -> None:
+    """A 4-bit copy of the pinned model, made with `mlx_lm convert -q`."""
+    _convert(model_dir, target, "-q", "--q-bits", str(QUANT_BITS))
+
+
+def dequantize(quantized_dir: Path, target: Path) -> None:
+    """The 4-bit copy written back at full precision (its rounding kept), for Transformers and
+    lm-eval, which cannot read MLX's 4-bit files."""
+    _convert(quantized_dir, target, "--dequantize")
 
 
 def write_chats(path: Path, chats: list[list[dict[str, str]]]) -> None:

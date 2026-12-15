@@ -21,4 +21,4 @@ def test_every_method_job_has_a_readme_row_and_every_row_a_job() -> None:
     }
 
     assert in_readme == in_experiment
-    assert len(in_experiment) == 15
+    assert len(in_experiment) == 16
