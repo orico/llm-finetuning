@@ -35,6 +35,12 @@ class TrainingParams(JobParams):
     """Check-set loss is measured, and a checkpoint saved, this often per pass."""
     train_limit: int | None = None
     """Train on only the first N training messages (quick checks); None means all 1,000."""
+    spare_messages: int | None = None
+    """Spare-pool messages the signal uses: continued pre-training 3,000, DPO 1,000, GRPO 300."""
+    start_from: str | None = None
+    """Job (in depends_on) whose trained weights this run starts from."""
+    labels_from: str | None = None
+    """Job (in depends_on) whose labels this run learns from (distillation)."""
 
 
 class MethodParams(JobParams):
@@ -102,15 +108,21 @@ class MethodJob(Job[MethodParams]):
             record = dispatch.train(
                 dispatch.TrainingRequest(
                     task=task,
+                    splits=splits,
                     model=model,
                     signal=training.signal,
                     weights=training.weights,
-                    train_examples=task.examples("train", splits.train[: training.train_limit]),
-                    check_examples=task.examples("train", splits.check),
+                    train_limit=training.train_limit,
+                    spare_messages=training.spare_messages,
+                    start_from=training.start_from,
+                    labels_from=training.labels_from,
                     settings=run_settings,
                     folder=folder,
                     tracker=tracker,
                     bench=settings,
+                    inputs=context.inputs,
+                    eval_batch_size=self.params.eval_batch_size,
+                    max_new_tokens=self.params.max_new_tokens,
                 )
             )
             atomic.write_json(training_file, record)

@@ -18,6 +18,8 @@ class TrainedModel:
     """None for the untrained baselines."""
     folder: RunFolder
     quantized: Path
+    merged: bool = False
+    """The run saved a full copy with its add-ons merged in (runs started from another run)."""
 
     @property
     def forgetting_model(self) -> tuple[Path, Path | None]:
@@ -26,6 +28,8 @@ class TrainedModel:
             return self.base_dir, None
         if self.weights is WeightsMethod.QLORA:
             return self.folder.path / "fused", None
+        if self.merged:
+            return self.folder.weights_dir, None
         if plan(self.weights, str(self.base_dir)).peft_config is None:
             return self.folder.weights_dir, None
         return self.base_dir, self.folder.weights_dir
@@ -49,11 +53,17 @@ class TrainedModel:
 
 
 def trained_model(
-    model: ModelInfo, weights: WeightsMethod | None, folder: RunFolder, settings: Settings
+    model: ModelInfo,
+    weights: WeightsMethod | None,
+    folder: RunFolder,
+    settings: Settings,
+    *,
+    merged: bool = False,
 ) -> TrainedModel:
     return TrainedModel(
         base_dir=local_files(model, settings),
         weights=weights,
         folder=folder,
         quantized=quantized_dir(model, settings),
+        merged=merged,
     )

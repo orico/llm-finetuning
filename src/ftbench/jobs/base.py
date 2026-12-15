@@ -6,7 +6,8 @@ line and ``reproduce`` only ever see ``Job``.
 """
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import ClassVar
 
@@ -38,6 +39,8 @@ class JobContext:
     folder: RunFolder
     tracker: Tracker
     settings: Settings
+    inputs: Mapping[str, RunFolder] = field(default_factory=dict)
+    """Run folders of the jobs this one depends on, by job name, as recorded at preparation."""
 
 
 class Job[P: JobParams](ABC):
