@@ -64,6 +64,8 @@ Produced by `ftbench report configs/experiments/main.yaml` on 2026-12-15; the fu
 | IA3 | 15.7% ± 2.3 | +14.4 | 751 | +0.2 / +2.0 |
 | Prompt tuning | 7.9% ± 1.7 | +6.6 | 888 | −1.6 / −1.4 |
 
+**Which differences are real.** All methods answered the same 1,000 test messages, so `ftbench report` compares each one with LoRA message by message (McNemar's exact test for accuracy, a paired bootstrap for F1, Holm's correction for comparing 15 methods at once). Significantly better than LoRA: full fine-tuning, last 4 layers, and continued pre-training (+3.6 points, adjusted p = 0.014; the unpaired noise bands had called this "just inside the noise"). No significant difference: DPO, GRPO, DoRA. Significantly worse: all the others. The table with traffic lights is in the README and `reports/main.md`.
+
 **The fallback rule** (switch to Qwen3-0.6B if neither LoRA nor full fine-tuning beats zero-shot by more than 5 points) was not triggered: LoRA gained 66.9 points and full fine-tuning 78.1.
 
 **Things that changed the numbers, and what was done**

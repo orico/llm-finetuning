@@ -58,7 +58,7 @@ Accuracy is the share of 1,000 official Banking77 test messages sorted into the 
 | Changing more weights helps, at a cost in size | Full fine-tuning 79.4% and last 4 layers 73.7% beat LoRA's 68.2% beyond noise, but each saves a 1 GB copy instead of 15 MB |
 | LoRA and DoRA are the same here | 68.2% and 67.7%, well within noise; DoRA took about 3× as long |
 | Very small add-ons are too small for 77 intents | IA3 (0.017% of the weights) 15.7%; prompt tuning (20 learned words) 7.9%; most of their answers name no intent |
-| Reading the bank's own messages first helps a little | Continued pre-training then LoRA: 71.8% vs 68.2%, a gain just inside the combined noise band |
+| Reading the bank's own messages first helps a little | Continued pre-training then LoRA: 71.8% vs 68.2%. Small, but real: a paired test on the same test messages finds it significant (adjusted p = 0.014; table below) |
 | Preference training on top of LoRA adds nothing measurable | DPO 69.5% and GRPO 68.4% vs 68.2%, at learning rates 40 and 20 times below LoRA's. At LoRA's rate they damaged the model (2.7% and 50.5%; decision 0008) |
 | Training on a bigger model's labels is only as good as those labels | Distillation 44.7%: the 3-billion-weight teacher (`qwen2.5:3b`) gave the official label for only 48.2% of the 1,000 training messages |
 | The 4-bit model loses a lot at this size | QLoRA 45.5% vs LoRA 68.2% with the same settings. Untrained, the 4-bit copy scores 3.5% (874 of 1,000 answers name no intent), so QLoRA's training gained 42 points from its own starting point |
@@ -66,6 +66,50 @@ Accuracy is the share of 1,000 official Banking77 test messages sorted into the 
 | Runs reproduce | Rerunning LoRA from its record gave identical accuracy, macro-F1 and quiz scores (`ftbench compare`) |
 
 Full table with macro-F1, unreadable answers and run ids: [reports/main.md](reports/main.md). Discussion: [docs/experiments.md](docs/experiments.md#results).
+
+### Which differences are real
+
+Every method answered the same 1,000 test messages, so each one is compared message by message with LoRA (the usual first choice) and with the untrained model.
+
+| | Method | Accuracy | Precision | Recall | F1 | Better than the untrained model? (adjusted p) | Messages right only with this method / only with LoRA | vs LoRA: adjusted p, accuracy | vs LoRA: F1 difference [95% range] | vs LoRA: adjusted p, F1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 🟢 | Full fine-tuning | 79.4% | 0.837 | 0.794 | 0.803 | yes (< 0.001) | 144 / 32 | < 0.001 | +0.113 [+0.088, +0.139] | < 0.001 |
+| 🟢 | Last 4 layers | 73.7% | 0.808 | 0.737 | 0.754 | yes (< 0.001) | 130 / 75 | < 0.001 | +0.064 [+0.038, +0.091] | < 0.001 |
+| 🟢 | Continued pre-training, then LoRA | 71.8% | 0.773 | 0.718 | 0.727 | yes (< 0.001) | 91 / 55 | 0.014 | +0.037 [+0.013, +0.060] | < 0.001 |
+| 🟡 | DPO | 69.5% | 0.758 | 0.695 | 0.704 | yes (< 0.001) | 30 / 17 | 0.24 | +0.014 [−0.000, +0.028] | 0.15 |
+| 🟡 | GRPO | 68.4% | 0.757 | 0.684 | 0.692 | yes (< 0.001) | 34 / 32 | 0.9 | +0.002 [−0.015, +0.018] | 0.82 |
+| ⚪ | LoRA | 68.2% | 0.758 | 0.682 | 0.690 | yes (< 0.001) | — | — | — | — |
+| 🟡 | DoRA | 67.7% | 0.757 | 0.677 | 0.687 | yes (< 0.001) | 4 / 9 | 0.53 | −0.003 [−0.010, +0.003] | 0.74 |
+| 🔴 | ORPO | 59.2% | 0.755 | 0.592 | 0.632 | yes (< 0.001) | 42 / 132 | < 0.001 | −0.058 [−0.086, −0.035] | < 0.001 |
+| 🔴 | QLoRA | 45.5% | 0.645 | 0.455 | 0.481 | yes (< 0.001) | 41 / 268 | < 0.001 | −0.209 [−0.238, −0.179] | < 0.001 |
+| 🔴 | Distillation | 44.7% | 0.488 | 0.447 | 0.417 | yes (< 0.001) | 49 / 284 | < 0.001 | −0.273 [−0.302, −0.242] | < 0.001 |
+| 🔴 | KTO | 25.9% | 0.553 | 0.259 | 0.319 | yes (< 0.001) | 13 / 436 | < 0.001 | −0.371 [−0.400, −0.340] | < 0.001 |
+| 🔴 | IA3 | 15.7% | 0.459 | 0.157 | 0.203 | yes (< 0.001) | 4 / 529 | < 0.001 | −0.487 [−0.518, −0.455] | < 0.001 |
+| 🔴 | Five examples in the question | 11.3% | 0.280 | 0.113 | 0.131 | yes (< 0.001) | 15 / 584 | < 0.001 | −0.559 [−0.587, −0.525] | < 0.001 |
+| 🔴 | Prompt tuning | 7.9% | 0.281 | 0.079 | 0.101 | yes (< 0.001) | 6 / 609 | < 0.001 | −0.589 [−0.615, −0.553] | < 0.001 |
+| 🔴 | Zero-shot on the 4-bit copy | 3.5% | 0.109 | 0.035 | 0.038 | yes (< 0.001) | 7 / 654 | < 0.001 | −0.652 [−0.675, −0.618] | < 0.001 |
+| 🔴 | Zero-shot (the untrained model) | 1.3% | 0.000 | 0.013 | 0.000 | — | 3 / 672 | < 0.001 | −0.690 [−0.709, −0.656] | < 0.001 |
+
+| Light | Meaning |
+|---|---|
+| 🟢 | Significantly better than LoRA |
+| 🟡 | No significant difference from LoRA |
+| 🔴 | Significantly worse than LoRA |
+| ⚪ | LoRA itself, the reference |
+
+| Term | Meaning |
+|---|---|
+| Accuracy | Share of the 1,000 test messages put in the right intent |
+| Precision | When the method names an intent, how often it is right |
+| Recall | Of the messages that truly have an intent, how many the method finds. Equal to accuracy here, because the test set has about the same number of messages per intent |
+| F1 | One number from 0 to 1 that balances precision and recall |
+| Precision, recall and F1 | Worked out for each of the 77 intents, then averaged, so every intent counts equally ("macro" average) |
+| Adjusted p | The chance of a difference at least this big if the two methods were truly equal, corrected (Holm's method) because 15 methods are compared at once. Below 0.05 counts as real, and decides the light |
+| Accuracy test | McNemar's exact test: only the messages one method gets right and the other wrong say which is better |
+| F1 test and range | Paired bootstrap: the 1,000 test messages drawn again 2,000 times, with replacement; 95% of the F1 differences fell inside the range |
+
+Regenerate with `ftbench report configs/experiments/main.yaml`; the same table is in [reports/main.md](reports/main.md).
+
 
 ## The methods, in plain English
 
@@ -119,7 +163,7 @@ The Hugging Face account behind the token must have accepted the Gemma terms on 
 | `ftbench governor start/stop/status/pause/resume` | Control the governor, the background program that starts jobs within the Mac's limits (whole-Mac CPU under 80%, memory, disk) | `ftbench governor start` | available |
 | `ftbench status`, `logs`, `freeze`, `thaw`, `cancel` | Watch and control jobs by their number in `ftbench status` (or `all`) | `ftbench logs 3 --follow` | available |
 | `ftbench reproduce <run-id>` / `compare <a> <b>` | Rerun any job from its saved record (refused if the code changed, unless allowed and recorded), and compare two runs within their noise bands | `ftbench reproduce <run-id> --wait` | available |
-| `ftbench report <experiment.yaml>` | Results table (`reports/<experiment>.md`) and chart (`reports/figures/<experiment>.png`) from the newest finished run of each method; test scores are worked out again from each run's saved answers | `ftbench report configs/experiments/main.yaml` | available |
+| `ftbench report <experiment.yaml>` | Results table (`reports/<experiment>.md`) and chart (`reports/figures/<experiment>.png`) from the newest finished run of each method; test scores are worked out again from each run's saved answers, and a second table tests which differences are real (traffic lights against LoRA) | `ftbench report configs/experiments/main.yaml` | available |
 
 ## Folder layout
 

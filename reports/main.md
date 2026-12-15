@@ -22,3 +22,26 @@
 | grpo | grpo | lora | 68.4% (±2.9) | +67.1 (beyond noise) | 0.692 | 48 | 32.0% (+0.6) | 68.8% (+1.0) | 1.396% | 1,072.4 MB | 5.4 min | `20261215T120611Z-grpo-cc88248f` |
 
 Accuracy on 1,000 official Banking77 test messages; band = 1.96 x sqrt(p(1-p)/n). A gain is "beyond noise" when it exceeds the combined band of both runs. HellaSwag and PIQA: 500 fixed questions each; the change is in points against zero-shot (untrained). Test scores are worked out again from each run's saved answers with the current answer reader.
+
+## Which differences are real
+
+| | Method | Accuracy | Precision | Recall | F1 | Better than zero-shot? (adjusted p) | Messages right only here / only with lora | vs lora: adjusted p, accuracy | vs lora: F1 difference [95% range] | vs lora: adjusted p, F1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 🟢 | full | 79.4% | 0.837 | 0.794 | 0.803 | yes (< 0.001) | 144 / 32 | < 0.001 | +0.113 [+0.088, +0.139] | < 0.001 |
+| 🟢 | last-layers | 73.7% | 0.808 | 0.737 | 0.754 | yes (< 0.001) | 130 / 75 | < 0.001 | +0.064 [+0.038, +0.091] | < 0.001 |
+| 🟢 | continued-pretraining | 71.8% | 0.773 | 0.718 | 0.727 | yes (< 0.001) | 91 / 55 | 0.014 | +0.037 [+0.013, +0.060] | < 0.001 |
+| 🟡 | dpo | 69.5% | 0.758 | 0.695 | 0.704 | yes (< 0.001) | 30 / 17 | 0.24 | +0.014 [-0.000, +0.028] | 0.15 |
+| 🟡 | grpo | 68.4% | 0.757 | 0.684 | 0.692 | yes (< 0.001) | 34 / 32 | 0.9 | +0.002 [-0.015, +0.018] | 0.82 |
+| ⚪ | lora | 68.2% | 0.758 | 0.682 | 0.690 | yes (< 0.001) | — | — | — | — |
+| 🟡 | dora | 67.7% | 0.757 | 0.677 | 0.687 | yes (< 0.001) | 4 / 9 | 0.53 | -0.003 [-0.010, +0.003] | 0.74 |
+| 🔴 | orpo | 59.2% | 0.755 | 0.592 | 0.632 | yes (< 0.001) | 42 / 132 | < 0.001 | -0.058 [-0.086, -0.035] | < 0.001 |
+| 🔴 | qlora | 45.5% | 0.645 | 0.455 | 0.481 | yes (< 0.001) | 41 / 268 | < 0.001 | -0.209 [-0.238, -0.179] | < 0.001 |
+| 🔴 | distillation | 44.7% | 0.488 | 0.447 | 0.417 | yes (< 0.001) | 49 / 284 | < 0.001 | -0.273 [-0.302, -0.242] | < 0.001 |
+| 🔴 | kto | 25.9% | 0.553 | 0.259 | 0.319 | yes (< 0.001) | 13 / 436 | < 0.001 | -0.371 [-0.400, -0.340] | < 0.001 |
+| 🔴 | ia3 | 15.7% | 0.459 | 0.157 | 0.203 | yes (< 0.001) | 4 / 529 | < 0.001 | -0.487 [-0.518, -0.455] | < 0.001 |
+| 🔴 | five-shot | 11.3% | 0.280 | 0.113 | 0.131 | yes (< 0.001) | 15 / 584 | < 0.001 | -0.559 [-0.587, -0.525] | < 0.001 |
+| 🔴 | prompt-tuning | 7.9% | 0.281 | 0.079 | 0.101 | yes (< 0.001) | 6 / 609 | < 0.001 | -0.589 [-0.615, -0.553] | < 0.001 |
+| 🔴 | zero-shot-4bit | 3.5% | 0.109 | 0.035 | 0.038 | yes (< 0.001) | 7 / 654 | < 0.001 | -0.652 [-0.675, -0.618] | < 0.001 |
+| 🔴 | zero-shot | 1.3% | 0.000 | 0.013 | 0.000 | — | 3 / 672 | < 0.001 | -0.690 [-0.709, -0.656] | < 0.001 |
+
+🟢 significantly better than lora, 🟡 no significant difference, 🔴 significantly worse, ⚪ lora itself; decided by accuracy at adjusted p < 0.05. Precision, recall and F1 are worked out per intent, then averaged. Accuracy: McNemar's exact test on the messages the two methods disagree on. F1: paired bootstrap, the 1,000 test messages drawn again 2,000 times. p-values corrected with Holm's method for the number of methods compared.

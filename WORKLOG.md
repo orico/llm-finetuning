@@ -26,6 +26,27 @@ Newest entry first. Each entry: what changed, numbers measured, decisions, open 
 |---|---|
 | Whether the gap to zero-shot comes from the rounding or from MLX answering instead of Transformers | Not measured; asking the original model through MLX would separate the two |
 
+## 2026-12-15 — which differences are real
+
+**Changed**
+
+| Item | State |
+|---|---|
+| Macro precision and recall beside macro-F1, from one per-intent calculation | Built |
+| Paired tests: McNemar's exact test (accuracy), paired bootstrap with 2,000 draws (F1), Holm's correction | Built |
+| `ftbench report` writes a second table: every method against LoRA and the untrained model, with traffic lights | Built |
+| The table in the README | Done |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Better than LoRA | Full fine-tuning, last 4 layers, continued pre-training (adjusted p < 0.001, < 0.001, 0.014) | `ftbench report` |
+| Not different from LoRA | DPO (p = 0.24), GRPO (0.9), DoRA (0.53) | `ftbench report` |
+| One bootstrap comparison | 0.6 s for 2,000 draws of 1,000 messages | Timed on this Mac |
+
+**Correction:** continued pre-training's +3.6 points over LoRA had been called "just inside the noise band". The bands compared the scores as if from different messages; the paired test on the same messages finds the gain significant.
+
 ## 2026-12-15 — step 10, the report and the results
 
 **Changed** (pull requests #20 and this one, issue #10)
