@@ -73,3 +73,17 @@ def test_sync_sends_runs_mlflow_missed_once(settings: Settings, tmp_path: Path) 
         0.5,
         1.0 / 3,
     ]
+
+
+def test_a_failure_after_a_stop_request_is_recorded_as_stopped(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ftbench import runner, stopping
+
+    monkeypatch.setattr(runner, "stop_requested", lambda: True)
+
+    with pytest.raises(stopping.StopRequestedError):
+        run_job(_spec(fail=True), settings, ALLOW_WORKTREE_CODE)
+
+    (folder_path,) = (settings.runs_dir / "test").iterdir()
+    assert atomic.read_json(folder_path / "status.json")["state"] == "stopped"
