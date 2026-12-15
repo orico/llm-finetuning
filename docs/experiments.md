@@ -22,6 +22,7 @@
 |---|---|---|---|---|---|---|
 | 1 | Zero-shot | nothing | none | untrained | Transformers | 4.8 min |
 | 2 | 5-example prompt | nothing | none | untrained | Transformers | 5.7 min |
+| 2b | Zero-shot on the 4-bit copy (added after the 15 runs, as QLoRA's own starting point) | nothing | none | untrained 4-bit copy | MLX-LM | not estimated |
 | 3 | Full fine-tuning | right labels | all | untrained | TRL | 6.3 min |
 | 4 | Last layers only | right labels | last 4 of 18 layers | untrained | TRL | 3.7 min |
 | 5 | LoRA | right labels | add-on matrices | untrained | TRL + PEFT | 4.6 min |

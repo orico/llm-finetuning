@@ -66,6 +66,18 @@ def quantized_dir(model: ModelInfo, settings: Settings) -> Path:
     return settings.data_dir / "models" / f"{model.short_name}-{model.revision[:12]}-q{QUANT_BITS}"
 
 
+class MissingQuantizedModelError(FileNotFoundError):
+    """The 4-bit copy has not been made; the `quantize` job makes it."""
+
+
+def existing_quantized_dir(model: ModelInfo, settings: Settings) -> Path:
+    """The 4-bit copy's folder, refusing early with a clear message if it is not there."""
+    folder = quantized_dir(model, settings)
+    if not folder.exists():
+        raise MissingQuantizedModelError(f"{folder} is missing; the 'quantize' job makes it")
+    return folder
+
+
 SAFETENSORS_HEADER_SIZE_BYTES = 8
 
 

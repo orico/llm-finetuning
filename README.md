@@ -74,6 +74,7 @@ Every fine-tuning method is two separate choices: **what the model learns from**
 |---|---|---|---|---|---|
 | 1 | Zero-shot | nothing | none | Ask the untrained model, listing the 77 possible intents in the question. The bar every method must beat | job `zero-shot` |
 | 2 | 5-example prompt | nothing | none | Same, but the question also shows 5 solved examples. Tests how far you get without any training | job `five-shot` |
+| 2b | Zero-shot on the 4-bit copy | nothing | none | The zero-shot question asked of the compressed copy that QLoRA trains on (each weight stored in 4 bits instead of 32). Shows what compression alone costs, so QLoRA can be judged against its own starting point | job `zero-shot-4bit` |
 | 3 | Full fine-tuning | right answers | all 270 million | Show the model each message with its right intent and nudge every weight towards it. Strongest, but changes the most and costs the most memory | job `full` |
 | 4 | Last layers only | right answers | the last 4 of 18 layers (~8%) | Same, but only the top of the model may change; the rest stays as Google trained it | job `last-layers` |
 | 5 | LoRA | right answers | small add-on tables (~1–3% of the size) | The original weights stay frozen; the model learns small extra tables that adjust its answers. The usual default | job `lora` |

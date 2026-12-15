@@ -9,7 +9,7 @@ from typing import Any
 import pandas as pd
 
 from ftbench import signals
-from ftbench.models import ModelInfo, local_files, parameter_count, quantized_dir
+from ftbench.models import ModelInfo, existing_quantized_dir, local_files, parameter_count
 from ftbench.runs import RunFolder, atomic
 from ftbench.settings import Settings
 from ftbench.signals import Signal
@@ -249,9 +249,7 @@ def _train_qlora(request: TrainingRequest) -> TrainResult:
             for e in examples
         ]
         mlx_backend.write_chats(data / f"{name}.jsonl", chats)
-    quantized = quantized_dir(request.model, request.bench)
-    if not quantized.exists():
-        raise FileNotFoundError(f"{quantized} is missing; the 'quantize' job makes it")
+    quantized = existing_quantized_dir(request.model, request.bench)
     result = mlx_backend.train_qlora(
         quantized,
         parameter_count(local_files(request.model, request.bench)),
@@ -263,10 +261,10 @@ def _train_qlora(request: TrainingRequest) -> TrainResult:
         tracker=request.tracker,
     )
     mlx_backend.fuse_dequantized(
-        quantized, request.folder.weights_dir, request.folder.path / "fused"
+        quantized, request.folder.weights_dir, request.folder.full_precision_dir
     )
     atomic.write_json(
-        request.folder.path / "fused" / "ftbench-note.json",
+        request.folder.full_precision_dir / "ftbench-note.json",
         {"what": "QLoRA add-ons merged into a full-precision copy, for the forgetting check"},
     )
     return result

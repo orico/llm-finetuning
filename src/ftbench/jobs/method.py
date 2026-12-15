@@ -3,18 +3,19 @@
 import random
 
 import pandas as pd
+from pydantic import model_validator
 
 from ftbench.evaluation import predictions_table, score
 from ftbench.forgetting import run_in_fresh_process
 from ftbench.jobs.base import Job, JobContext, JobParams, ResourceClass
 from ftbench.jobs.registry import register
-from ftbench.models import get_model
+from ftbench.models import existing_quantized_dir, get_model
 from ftbench.pipeline import Stage, run_stages
 from ftbench.runs import atomic
 from ftbench.signals import Signal
 from ftbench.tasks import Banking77, Example
 from ftbench.trained_model import trained_model
-from ftbench.trainers import dispatch
+from ftbench.trainers import dispatch, mlx_backend
 from ftbench.trainers.trl_backend import TrainSettings
 from ftbench.weights import DEFAULT_LEARNING_RATE, WeightsMethod
 
@@ -54,7 +55,18 @@ class MethodParams(JobParams):
     forgetting_questions: int = 500
     forgetting_batch_size: int = 2
     """Measured: batch 16 took 8.8 GB of free memory (262,144-word score tables), batch 2 2.9 GB."""
+    quantized: bool = False
+    """Answer with the untrained 4-bit copy the `quantize` job makes (a baseline for QLoRA).
+    Trained methods choose the 4-bit copy through their weights method (`qlora`) instead."""
     training: TrainingParams | None = None
+
+    @model_validator(mode="after")
+    def _quantized_only_untrained(self) -> "MethodParams":
+        if self.quantized and self.training is not None:
+            raise ValueError(
+                "quantized is for untrained baselines; trained runs use weights: qlora"
+            )
+        return self
 
 
 def pick_shots(train: list[Example], count: int, seed: int) -> list[Example]:
@@ -85,7 +97,11 @@ class MethodJob(Job[MethodParams]):
         model = get_model(self.params.model)
         training = self.params.training
         result_model = trained_model(
-            model, training.weights if training else None, folder, settings
+            model,
+            training.weights if training else None,
+            folder,
+            settings,
+            on_quantized=self.params.quantized,
         )
         test_rows = splits.test[: self.params.test_limit]
         predictions = folder.predictions_file
@@ -154,11 +170,17 @@ class MethodJob(Job[MethodParams]):
                 folder.path,
             )
 
+        def dequantize() -> None:
+            mlx_backend.dequantize(
+                existing_quantized_dir(model, settings), folder.full_precision_dir
+            )
+
         seconds = run_stages(
             folder,
             tracker,
             [
                 *([Stage("train", train)] if training else []),
+                *([Stage("dequantize", dequantize)] if self.params.quantized else []),
                 Stage("answer", answer),
                 Stage("forgetting", check_forgetting),
             ],
