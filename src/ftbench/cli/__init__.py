@@ -8,6 +8,7 @@ from ftbench.cli import (
     governor_cmd,
     jobs_cmd,
     mlflow_cmd,
+    report_cmd,
     reproduce_cmd,
     run_cmd,
     selftest_cmd,
@@ -30,6 +31,7 @@ app.command(name="run")(run_cmd.run)
 app.command(name="selftest")(selftest_cmd.selftest)
 app.command(name="reproduce")(reproduce_cmd.reproduce_command)
 app.command(name="compare")(reproduce_cmd.compare_command)
+app.command(name="report")(report_cmd.report)
 
 
 @app.callback()

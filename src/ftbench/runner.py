@@ -64,9 +64,14 @@ def resolve_inputs(spec: JobSpec, settings: Settings) -> dict[str, str]:
     }
 
 
-def prepare_run(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFolder:
+def prepare_run(
+    spec: JobSpec,
+    settings: Settings,
+    policy: CodePolicy,
+    tags: dict[str, str] | None = None,
+) -> RunFolder:
     """Check the code, then make the run folder with its resolved spec, its inputs (the
-    finished runs it depends on) and provenance."""
+    finished runs it depends on), its queue tags (such as ``reproduces``) and provenance."""
     spec = resolve(spec)
     inputs = resolve_inputs(spec, settings)
     job = build_job(spec)
@@ -90,6 +95,7 @@ def prepare_run(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFol
                 "spec_hash": spec.spec_hash(),
                 "resource_class": job.resource_class.value,
                 "inputs": inputs,
+                "tags": tags or {},
             },
         ),
     )

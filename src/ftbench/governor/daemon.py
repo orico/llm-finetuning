@@ -121,7 +121,7 @@ class Governor:
                 allow_unmerged=job.allow_unmerged,
             )
             try:
-                folder = prepare_run(job.spec, self.settings, policy)
+                folder = prepare_run(job.spec, self.settings, policy, job.tags)
             except Exception as error:
                 self.queue.update(
                     job.id, state=JobState.FAILED, last_error=repr(error), ended_at=_now()
