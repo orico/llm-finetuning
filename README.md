@@ -33,6 +33,7 @@ Accuracy is the share of 1,000 official Banking77 test messages sorted into the 
 |---|---|---|---|---|---|---|---|
 | Zero-shot (no training, intent list in the question) | 1.3% ± 0.7 | — | — | — | — | — | — |
 | Five examples in the question | 11.3% ± 2.0 | +10.0 | 0.0 | 0.0 | — | — | — |
+| Zero-shot on the untrained 4-bit copy (QLoRA's starting point) | 3.5% ± 1.1 | +2.2 | −0.2 | −1.6 | — | — | — |
 | **Full fine-tuning** | **79.4% ± 2.5** | **+78.1** | +1.4 | +0.8 | 100% | 1,072 MB | 4.1 min |
 | Last 4 layers only | 73.7% ± 2.7 | +72.4 | −0.2 | +2.2 | 8.3% | 1,072 MB | 6.3 min |
 | Continued pre-training, then LoRA | 71.8% ± 2.8 | +70.5 | −0.2 | −1.0 | 1.4% | 15 MB | 14.2 min |
@@ -60,7 +61,7 @@ Accuracy is the share of 1,000 official Banking77 test messages sorted into the 
 | Reading the bank's own messages first helps a little | Continued pre-training then LoRA: 71.8% vs 68.2%, a gain just inside the combined noise band |
 | Preference training on top of LoRA adds nothing measurable | DPO 69.5% and GRPO 68.4% vs 68.2%, at learning rates 40 and 20 times below LoRA's. At LoRA's rate they damaged the model (2.7% and 50.5%; decision 0008) |
 | Training on a bigger model's labels is only as good as those labels | Distillation 44.7%: the 3-billion-weight teacher (`qwen2.5:3b`) gave the official label for only 48.2% of the 1,000 training messages |
-| The 4-bit model loses a lot at this size | QLoRA 45.5% vs LoRA 68.2% with the same settings |
+| The 4-bit model loses a lot at this size | QLoRA 45.5% vs LoRA 68.2% with the same settings. Untrained, the 4-bit copy scores 3.5% (874 of 1,000 answers name no intent), so QLoRA's training gained 42 points from its own starting point |
 | No method made the model forget its general skills | Every HellaSwag and PIQA change is within ±3 points, inside the noise band |
 | Runs reproduce | Rerunning LoRA from its record gave identical accuracy, macro-F1 and quiz scores (`ftbench compare`) |
 

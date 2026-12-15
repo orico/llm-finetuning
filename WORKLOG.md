@@ -2,6 +2,30 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-15 — the 4-bit baseline
+
+**Changed** (pull request #23 and this one, issue #22)
+
+| Item | State |
+|---|---|
+| Job `zero-shot-4bit`: the untrained 4-bit copy asked the zero-shot question, through MLX; forgetting checked on the copy written back at full precision | Built, run |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Accuracy | 3.5% ± 1.1 on 1,000 test messages (zero-shot on the original: 1.3%; QLoRA: 45.5%) | `ftbench report` |
+| Answers naming no intent | 874 of 1,000 | Same |
+| HellaSwag / PIQA | 31.2% / 66.2% (original 31.4% / 67.8%) | Same |
+| Stage times | Full-precision copy 3 s, answers 76 s, forgetting check 135 s | `result.json` |
+| GPU tests for the 4-bit baseline and QLoRA | 2 passed in 3 min 39 s | `pytest tests/gpu/test_method_end_to_end.py -k "4_bit or qlora"` |
+
+**Open**
+
+| Item | State |
+|---|---|
+| Whether the gap to zero-shot comes from the rounding or from MLX answering instead of Transformers | Not measured; asking the original model through MLX would separate the two |
+
 ## 2026-12-15 — step 10, the report and the results
 
 **Changed** (pull requests #20 and this one, issue #10)
