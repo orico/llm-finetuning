@@ -6,6 +6,7 @@ import random
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 
 def balanced_sample(labels: Mapping[int, str], size: int, rng: random.Random) -> list[int]:
@@ -32,6 +33,11 @@ def balanced_sample(labels: Mapping[int, str], size: int, rng: random.Random) ->
         if not progressed:
             raise ValueError(f"only {len(picked)} rows available, {size} asked")
     return sorted(picked)
+
+
+def splits_path(data_dir: Path, task_name: str) -> Path:
+    """Where a task's saved splits live."""
+    return data_dir / "splits" / f"{task_name}.json"
 
 
 def list_hash(row_ids: Sequence[int]) -> str:

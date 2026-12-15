@@ -56,8 +56,9 @@ class Comparison:
 
     accuracy: McNemar
     accuracy_p: float
-    f1: BootstrapDifference
-    f1_p: float
+    f1: BootstrapDifference | None
+    f1_p: float | None
+    """None for tasks without a fixed label list, where F1 means nothing."""
 
     @property
     def significant(self) -> bool:
@@ -93,8 +94,11 @@ class _F1:
         return macro_scores([self.truth[i] for i in rows], [self.predicted[i] for i in rows]).f1
 
 
-def compare_with(rows: Sequence[Scored], reference: str) -> dict[str, Comparison]:
-    """Every method against ``reference``; empty if the reference has no finished run."""
+def compare_with(
+    rows: Sequence[Scored], reference: str, *, label_metrics: bool
+) -> dict[str, Comparison]:
+    """Every method against ``reference``; empty if the reference has no finished run.
+    F1 is compared only with ``label_metrics`` (tasks with a fixed label list)."""
     by_name = {row.name: _in_test_order(row) for row in rows}
     if reference not in by_name:
         return {}
@@ -107,6 +111,8 @@ def compare_with(rows: Sequence[Scored], reference: str) -> dict[str, Comparison
         if list(answers["row_id"]) != list(base["row_id"]):
             raise ValueError(f"{name} and {reference} were not scored on the same messages")
         accuracy[name] = mcnemar_exact(list(answers["correct"]), list(base["correct"]))
+        if not label_metrics:
+            continue
         f1[name] = paired_bootstrap(
             len(answers),
             _f1_on(answers),
@@ -117,9 +123,14 @@ def compare_with(rows: Sequence[Scored], reference: str) -> dict[str, Comparison
     accuracy_p = holm({name: test.p_value for name, test in accuracy.items()})
     f1_p = holm({name: test.p_value for name, test in f1.items()})
     return {
-        name: Comparison(accuracy[name], accuracy_p[name], f1[name], f1_p[name])
+        name: Comparison(accuracy[name], accuracy_p[name], f1.get(name), f1_p.get(name))
         for name in accuracy
     }
+
+
+def format_score(value: float | None) -> str:
+    """A 0-to-1 score with three decimals; "—" where the task has no such score."""
+    return "—" if value is None else f"{value:.3f}"
 
 
 def _p(value: float) -> str:
@@ -127,10 +138,10 @@ def _p(value: float) -> str:
     return "< 0.001" if value < 0.001 else f"{value:.2g}"
 
 
-def significance_markdown(rows: Sequence[Scored]) -> str:
+def significance_markdown(rows: Sequence[Scored], *, label_metrics: bool) -> str:
     """The table, best accuracy first, then how to read it."""
-    against_reference = compare_with(rows, REFERENCE)
-    against_untrained = compare_with(rows, UNTRAINED)
+    against_reference = compare_with(rows, REFERENCE, label_metrics=label_metrics)
+    against_untrained = compare_with(rows, UNTRAINED, label_metrics=False)
     lines = [
         "| | Method | Accuracy | Precision | Recall | F1 "
         f"| Better than {UNTRAINED}? (adjusted p) "
@@ -153,16 +164,21 @@ def significance_markdown(rows: Sequence[Scored]) -> str:
         )
         if versus:
             f1 = versus.f1
+            f1_cells = (
+                f"{f1.difference:+.3f} [{f1.low:+.3f}, {f1.high:+.3f}] | {_p(versus.f1_p)}"
+                if f1 is not None and versus.f1_p is not None
+                else "— | —"
+            )
             reference_cells = (
                 f"{versus.accuracy.only_first_right} / {versus.accuracy.only_second_right} "
-                f"| {_p(versus.accuracy_p)} "
-                f"| {f1.difference:+.3f} [{f1.low:+.3f}, {f1.high:+.3f}] | {_p(versus.f1_p)}"
+                f"| {_p(versus.accuracy_p)} | {f1_cells}"
             )
         else:
             reference_cells = "— | — | — | —"
         lines.append(
-            f"| {light.value} | {row.name} | {scores.accuracy:.1%} | {scores.macro_precision:.3f} "
-            f"| {scores.macro_recall:.3f} | {scores.macro_f1:.3f} | {untrained_cell} "
+            f"| {light.value} | {row.name} | {scores.accuracy:.1%} "
+            f"| {format_score(scores.macro_precision)} | {format_score(scores.macro_recall)} "
+            f"| {format_score(scores.macro_f1)} | {untrained_cell} "
             f"| {reference_cells} |"
         )
     legend = (

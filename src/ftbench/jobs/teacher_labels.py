@@ -9,14 +9,16 @@ from ftbench.jobs.base import Job, JobContext, JobParams, ResourceClass
 from ftbench.jobs.registry import register
 from ftbench.pipeline import Stage, run_stages
 from ftbench.runs import atomic
-from ftbench.tasks import Banking77
+from ftbench.tasks import DEFAULT_TASK, build_task
 
 LABELS_FILE = "teacher_labels.parquet"
 
 
 class TeacherLabelsParams(JobParams):
+    task: str = DEFAULT_TASK
     teacher: str = TEACHER.name
-    max_new_tokens: int = 24
+    max_new_tokens: int | None = None
+    """Longest answer in tokens; None means the task's."""
     request_timeout_s: float = 120.0
     train_limit: int | None = None
     """Label only the first N training messages (quick checks); None means all 1,000."""
@@ -32,7 +34,7 @@ class TeacherLabelsJob(Job[TeacherLabelsParams]):
     params_model = TeacherLabelsParams
 
     def execute(self, context: JobContext) -> None:
-        task = Banking77(context.settings)
+        task = build_task(self.params.task, context.settings)
         examples = task.examples("train", task.splits().train[: self.params.train_limit])
         table_path = context.folder.path / LABELS_FILE
 
@@ -40,7 +42,7 @@ class TeacherLabelsJob(Job[TeacherLabelsParams]):
             chats = [task.prompt(e, [], list_labels=True) for e in examples]
             generator = OllamaGenerator(
                 self.params.teacher,
-                max_new_tokens=self.params.max_new_tokens,
+                max_new_tokens=self.params.max_new_tokens or task.answer_tokens,
                 seed=self.spec.seed,
                 timeout_s=self.params.request_timeout_s,
             )
@@ -49,10 +51,12 @@ class TeacherLabelsJob(Job[TeacherLabelsParams]):
             )
             parsed = [task.parse(a) for a in answers]
             prompts = [chat[-1]["content"] for chat in chats]
-            predictions_table(examples, prompts, answers, parsed).to_parquet(table_path)
+            predictions_table(examples, prompts, answers, parsed, task.is_right).to_parquet(
+                table_path
+            )
 
         seconds = run_stages(context.folder, context.tracker, [Stage("label", label)])
-        agreement = score(pd.read_parquet(table_path))
+        agreement = score(pd.read_parquet(table_path), label_metrics=task.has_label_list)
         context.tracker.log_metrics(
             {"teacher_agreement": agreement.accuracy, "teacher_unreadable": agreement.unreadable},
             step=0,

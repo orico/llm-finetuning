@@ -36,6 +36,9 @@ class TrainSettings:
     learning_rate: float
     batch_size: int
     max_length: int
+    """Longest training sequence in tokens (the task's)."""
+    answer_tokens: int
+    """Longest answer the model may write in GRPO's tries (the task's)."""
     evaluations_per_epoch: int
     seed: int
 
@@ -174,11 +177,9 @@ def fit(
 
 GRPO_GENERATIONS = 4
 """Tries per question in GRPO."""
-GRPO_MAX_ANSWER_TOKENS = 24
-"""Longest intent name is 17 tokens (measured)."""
 
 
-def _trainer_and_config(signal: Signal) -> tuple[Any, Any, dict[str, Any]]:
+def _trainer_and_config(signal: Signal, settings: TrainSettings) -> tuple[Any, Any, dict[str, Any]]:
     """TRL trainer class, its config class and the signal's own config values."""
     from trl import DPOConfig, DPOTrainer, GRPOConfig, GRPOTrainer, KTOConfig, KTOTrainer
     from trl.experimental.orpo import ORPOConfig, ORPOTrainer
@@ -196,7 +197,7 @@ def _trainer_and_config(signal: Signal) -> tuple[Any, Any, dict[str, Any]]:
             GRPOConfig,
             {
                 "num_generations": GRPO_GENERATIONS,
-                "max_completion_length": GRPO_MAX_ANSWER_TOKENS,
+                "max_completion_length": settings.answer_tokens,
                 "eval_strategy": "no",
                 "load_best_model_at_end": False,
             },
@@ -222,7 +223,7 @@ def train_trl(
 ) -> TrainResult:
     """Train with the TRL trainer for ``signal``. Supervised-style signals put the loss on the
     answer only; continued pre-training on all text; GRPO learns from ``reward``."""
-    trainer_class, config_class, own = _trainer_and_config(signal)
+    trainer_class, config_class, own = _trainer_and_config(signal, settings)
     arguments = common_arguments(settings, len(train), checkpoints) | own
     if "max_length" in {field.name for field in dataclasses.fields(config_class)}:
         arguments["max_length"] = settings.max_length

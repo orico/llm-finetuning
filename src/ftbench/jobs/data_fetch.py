@@ -9,8 +9,9 @@ from ftbench.jobs.base import Job, JobContext, JobParams, ResourceClass
 from ftbench.jobs.registry import register
 from ftbench.models import get_model, local_files
 from ftbench.runs import atomic
-from ftbench.tasks import Banking77
-from ftbench.tasks.splits import Splits
+from ftbench.settings import Settings
+from ftbench.tasks import TASKS, Task, build_task
+from ftbench.tasks.splits import Splits, splits_path
 
 
 class SplitsChangedError(RuntimeError):
@@ -24,8 +25,8 @@ class DataFetchParams(JobParams):
 
 @register
 class DataFetchJob(Job[DataFetchParams]):
-    """Every file of every pinned dataset, the pinned model, Ollama models; then the
-    Banking77 splits (made once, then only checked) and measured token counts."""
+    """Every file of every pinned dataset, the pinned model, Ollama models; then every task's
+    splits (made once, then only checked) and measured token counts."""
 
     kind = "data-fetch"
     default_resource_class = ResourceClass.CPU
@@ -49,22 +50,35 @@ class DataFetchJob(Job[DataFetchParams]):
         result["ollama"] = {
             name: ollama.pull(ollama.OllamaModel(name)) for name in self.params.ollama_models
         }
-        task = Banking77(settings)
-        splits = task.make_splits()
-        if task.splits_file.exists():
-            if task.splits() != splits:
-                raise SplitsChangedError(f"{task.splits_file} differs from the splits made now")
-        else:
-            task.splits_file.parent.mkdir(parents=True, exist_ok=True)
-            atomic.write_json(task.splits_file, splits.to_json())
-        result["splits"] = {k: v for k, v in splits.to_json().items() if k != "rows"}
-        tokens = token_counts(task, splits, str(model_dir))
-        result["tokens"] = tokens
+        split_summaries: dict[str, object] = {}
+        token_summaries: dict[str, object] = {}
+        for name in TASKS:
+            task = build_task(name, settings)
+            splits = save_splits(task, settings)
+            split_summaries[name] = {k: v for k, v in splits.to_json().items() if k != "rows"}
+            tokens = token_counts(task, splits, str(model_dir))
+            token_summaries[name] = tokens
+            context.tracker.log_metrics(
+                {f"tokens_{name}_{k}": float(v) for k, v in tokens.items()}, step=0
+            )
+        result["splits"], result["tokens"] = split_summaries, token_summaries
         atomic.write_json(context.folder.result_file, result)
-        context.tracker.log_metrics({f"tokens_{k}": float(v) for k, v in tokens.items()}, step=0)
 
 
-def token_counts(task: Banking77, splits: Splits, model_dir: str) -> dict[str, float]:
+def save_splits(task: Task, settings: Settings) -> Splits:
+    """Make the task's splits; save them the first time, afterwards only check them."""
+    splits = task.make_splits()
+    path = splits_path(settings.data_dir, task.name)
+    if path.exists():
+        if task.splits() != splits:
+            raise SplitsChangedError(f"{path} differs from the splits made now")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        atomic.write_json(path, splits.to_json())
+    return splits
+
+
+def token_counts(task: Task, splits: Splits, model_dir: str) -> dict[str, float]:
     """Measured token lengths with the model's own tokenizer and chat format."""
     tokenizer = AutoTokenizer.from_pretrained(model_dir)
     train = task.examples("train", splits.train)

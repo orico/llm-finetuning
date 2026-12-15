@@ -55,7 +55,8 @@ def test_trained_run_saves_weights_and_answers_with_them(bench_home: Path, weigh
     assert 0 < training["trainable_share"] <= 1
     assert training["best_checkpoint"] is not None
     assert any(folder.weights_dir.iterdir())
-    assert len(list(folder.checkpoints_dir.glob("checkpoint-*"))) >= 2, "checkpoints are kept"
+    assert not any(folder.checkpoints_dir.iterdir()), "a finished run's checkpoints are deleted"
+    assert atomic.read_jsonl(folder.removals_file)[0]["bytes"] > 0, "and the deletion recorded"
 
 
 def test_qlora_run_trains_on_a_4_bit_copy_and_answers_through_mlx(bench_home: Path) -> None:
@@ -80,7 +81,7 @@ def test_qlora_run_trains_on_a_4_bit_copy_and_answers_through_mlx(bench_home: Pa
     assert 0 < result["training"]["trainable_share"] < 0.05
     assert (folder.weights_dir / "adapters.safetensors").exists()
     assert (folder.path / "fused" / "config.json").exists()
-    assert len(list(folder.checkpoints_dir.glob("*_adapters.safetensors"))) >= 2
+    assert not any(folder.checkpoints_dir.iterdir()), "a finished run's checkpoints are deleted"
 
 
 def test_zero_shot_on_the_4_bit_copy_answers_through_mlx_and_checks_a_full_copy(

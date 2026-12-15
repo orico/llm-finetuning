@@ -1,20 +1,39 @@
 from pathlib import Path
 
 import pandas as pd
+import pytest
 import yaml
 
-from ftbench.report import build_report, latest_results, markdown
+from ftbench.report import (
+    MixedTasksError,
+    build_report,
+    experiment_task,
+    latest_results,
+    markdown,
+)
 from ftbench.runs import REPRODUCES_TAG, RunFolder, RunState, atomic
 from ftbench.tasks import ParsedAnswer
 
 ANSWERS = 100
 
 
-def parse(answer: str) -> ParsedAnswer:
-    """A reader that knows one intent, written two ways."""
-    if answer.lower() == "right":
-        return ParsedAnswer("right", "exact")
-    return ParsedAnswer(None, "no intent name found")
+class OneIntentTask:
+    """A task whose reader knows one intent, written two ways."""
+
+    name = "one-intent"
+    display_name = "One intent"
+    has_label_list = True
+
+    def parse(self, answer: str) -> ParsedAnswer:
+        if answer.lower() == "right":
+            return ParsedAnswer("right", "exact")
+        return ParsedAnswer(None, "no intent name found")
+
+    def is_right(self, parsed: ParsedAnswer, reference: str) -> bool:
+        return parsed.label == reference
+
+
+TASK = OneIntentTask()
 
 
 def write_run(
@@ -89,7 +108,7 @@ def test_newest_finished_run_of_each_method_in_file_order(tmp_path: Path) -> Non
     write_run(runs, "20261215T040000Z-lora-eeee", "lora", 0.6, tags={REPRODUCES_TAG: "x"})
     write_run(runs, "20261215T000000Z-zero-shot-dddd", "zero-shot", 0.01)
 
-    rows = latest_results(runs, experiment(tmp_path), parse)
+    rows = latest_results(runs, experiment(tmp_path), TASK)  # type: ignore[arg-type]
 
     assert [(r.name, r.run_id) for r in rows] == [
         ("zero-shot", "20261215T000000Z-zero-shot-dddd"),
@@ -102,7 +121,7 @@ def test_scores_come_from_the_saved_answers_read_by_the_given_reader(tmp_path: P
     runs = tmp_path / "runs"
     write_run(runs, "20261215T020000Z-lora-bbbb", "lora", 0.7)
 
-    (row,) = latest_results(runs, experiment(tmp_path), parse)
+    (row,) = latest_results(runs, experiment(tmp_path), TASK)  # type: ignore[arg-type]
 
     assert row.accuracy == 0.7, "the saved reading marked every answer wrong"
     assert row.scores.unreadable == 30
@@ -113,8 +132,11 @@ def test_table_shows_gain_beyond_noise_and_the_report_files_are_written(tmp_path
     write_run(runs, "20261215T000000Z-zero-shot-dddd", "zero-shot", 0.01)
     write_run(runs, "20261215T020000Z-lora-bbbb", "lora", 0.70)
 
-    table = markdown(latest_results(runs, experiment(tmp_path), parse))
-    markdown_file, figure = build_report(runs, experiment(tmp_path), tmp_path / "reports", parse)
+    table = markdown(
+        latest_results(runs, experiment(tmp_path), TASK),  # type: ignore[arg-type]
+        TASK.display_name,
+    )
+    markdown_file, figure = build_report(runs, experiment(tmp_path), tmp_path / "reports", TASK)  # type: ignore[arg-type]
 
     assert "+69.0 (beyond noise)" in table
     assert "1.400%" in table
@@ -122,3 +144,14 @@ def test_table_shows_gain_beyond_noise_and_the_report_files_are_written(tmp_path
     assert markdown_file.read_text().startswith("# Results: main")
     assert "## Which differences are real" in markdown_file.read_text()
     assert figure.stat().st_size > 0
+
+
+def test_the_report_finds_the_task_its_methods_run_on(tmp_path: Path) -> None:
+    path = experiment(tmp_path)
+    assert experiment_task(path) == "banking77"
+
+    raw = yaml.safe_load(path.read_text())
+    raw["jobs"][2]["params"]["task"] = "sql"
+    path.write_text(yaml.safe_dump(raw))
+    with pytest.raises(MixedTasksError):
+        experiment_task(path)
