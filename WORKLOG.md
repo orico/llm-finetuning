@@ -2,6 +2,32 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-15 — steps 6 and 7, training, reproduce and the first real runs
+
+**Changed** (pull requests for issues #6 and #7)
+
+| Item | State |
+|---|---|
+| Training: weights methods, supervised signal, TRL backend with kept checkpoints and resume; runs `lora` and `full` added to `main.yaml` | Built, merged |
+| `ftbench reproduce` and `ftbench compare` | Built |
+| Spec files now hold every setting, defaults filled in | Fixed |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Quick LoRA run (40 messages, 5 steps) | Trains 1.40% of the weights (3.8 M of 271.9 M); weights 48.6 MB; training 88 s, answers on 20 messages 7.5 s | GPU test |
+| Quick full fine-tuning run (40 messages, 5 steps) | Weights 1.1 GB; training 114 s | GPU test |
+| Forgetting check memory, 100 + 100 questions | Batch 16: free memory fell 8.8 GB (29 s); batch 4: 5.9 GB (34 s); batch 2: 2.9 GB (39 s); batch 1: 3.1 GB (51 s) | Lowest free memory sampled every 0.5 s |
+
+**Problems found and fixed**
+
+| Problem | Fix |
+|---|---|
+| Both baseline runs ended "failed": the governor's memory stop (free memory under the 4 GB floor) also ended the forgetting check's helper process, and the job reported that as a failure | An error after a stop request is recorded as "stopped" and the job resumes |
+| Then a loop: the forgetting check took 8.8 GB, the governor stopped the job, restarted it at once, every 20 s | Forgetting batch size 2 (2.9 GB); each memory stop doubles the job's expected memory |
+| The governor's memory peak misses memory the Apple GPU uses (it is not in a process's resident memory) | Doubling on memory stops; noted as a limit in `docs/governor.md` |
+
 ## 2026-12-15 — step 5, answers, scores and the baselines
 
 **Changed** (pull request for issue #5)

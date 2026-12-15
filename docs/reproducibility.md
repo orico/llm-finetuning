@@ -1,6 +1,6 @@
 # Reproducibility
 
-(Planned; this page states the design and is updated as it is built.)
+Built in steps 2 (run folders), 3 (governor) and 7 (reproduce and compare).
 
 ## Every run keeps a complete record
 
@@ -24,8 +24,8 @@ Files are written atomically. If MLflow is down the run continues, and `ftbench 
 
 | Command | Does |
 |---|---|
-| `ftbench reproduce <run-id>` | Rebuilds the spec from the run folder, checks that the code commit and `uv.lock` match (refuses on a mismatch unless `--allow-code-change`, which is recorded), queues the rerun tagged with the original run, and compares when it is done |
-| `ftbench reproduce --experiment main` | The same for every run of an experiment |
-| `ftbench compare <run-a> <run-b>` | Each metric, the difference, the noise band and a verdict |
+| `ftbench reproduce <run-id> [--wait]` | Queues the run's saved spec again (every setting, defaults included), tagged `reproduces=<run-id>`. Refuses when the code commit or `uv.lock` differ unless `--allow-code-change`, which is recorded on the job. Works for any job kind: data download, teacher labels, training runs. With `--wait` it compares when the rerun is done |
+| `ftbench reproduce --experiment main` | The same for the latest finished run of every job of the experiment |
+| `ftbench compare <run-a> <run-b>` | Each score, the difference, the combined 95% band (√(band a² + band b²)) and whether the difference is within it; verdict "reproduced" when every banded score is. Jobs without scores compare their result files, ignoring time and place fields. Bit-identical results are not expected on the Apple GPU |
 
 Results on Apple's GPU are not bit-identical between runs, so the verdict "reproduced" means every score differs by less than the noise band.
