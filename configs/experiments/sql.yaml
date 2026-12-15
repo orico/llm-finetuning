@@ -1,0 +1,8 @@
+# The text-to-SQL check: the main experiment's jobs, unchanged, on the text-to-SQL task
+# (b-mc2/sql-create-context). Only the task differs (decision 0010); the task sets its own
+# lengths and batch (4 per pass, 2 passes per update).
+experiment: sql
+jobs_from: main.yaml
+defaults_by_kind:
+  method: {params: {task: sql}}
+  teacher-labels: {params: {task: sql}}

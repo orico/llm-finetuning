@@ -28,7 +28,10 @@ class TrainingParams(JobParams):
     epochs: float = 2.0
     learning_rate: float | None = None
     """None means the weights method's default (decision 0007)."""
-    batch_size: int = 8
+    batch_size: int | None = None
+    """Messages per training pass; None means the task's (Banking77 8, SQL 4)."""
+    gradient_accumulation: int | None = None
+    """Passes per update; None means the task's (Banking77 1, SQL 2)."""
     max_length: int | None = None
     """Longest training sequence in tokens; None means the task's (Banking77 128)."""
     evaluations_per_epoch: int = 2
@@ -118,7 +121,8 @@ class MethodJob(Job[MethodParams]):
             run_settings = TrainSettings(
                 epochs=training.epochs,
                 learning_rate=training.learning_rate or DEFAULT_LEARNING_RATE[training.weights],
-                batch_size=training.batch_size,
+                batch_size=training.batch_size or task.batch_size,
+                gradient_accumulation=training.gradient_accumulation or task.gradient_accumulation,
                 max_length=training.max_length or task.max_length,
                 answer_tokens=answer_tokens,
                 evaluations_per_epoch=training.evaluations_per_epoch,

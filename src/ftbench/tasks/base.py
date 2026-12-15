@@ -35,6 +35,11 @@ class Task(Protocol):
     """Longest answer the model may write, in tokens (measured per task)."""
     max_length: int
     """Longest training sequence, question and answer, in tokens."""
+    batch_size: int
+    """Messages per training pass."""
+    gradient_accumulation: int
+    """Passes per update. Every task updates on 8 messages; tasks with long sequences use
+    smaller passes to fit in memory (decision 0010)."""
     has_label_list: bool
     """True when every answer is one of a fixed list (then macro precision, recall and F1
     mean something); False for written answers such as SQL queries."""

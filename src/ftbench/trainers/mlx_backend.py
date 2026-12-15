@@ -110,9 +110,12 @@ def train_qlora(
         text_feature="text",
     )
     train_set, valid_set, _ = load_local_dataset(data_dir, tokenizer, config)
-    per_epoch = steps_per_epoch(examples, settings.batch_size)
-    total_steps = math.ceil(per_epoch * settings.epochs)
-    every = max(1, per_epoch // settings.evaluations_per_epoch)
+    # Updates are counted as in TRL; MLX counts passes, `gradient_accumulation` per update.
+    accumulate = settings.gradient_accumulation
+    per_epoch = steps_per_epoch(examples, settings.batch_size * accumulate)
+    total_updates = math.ceil(per_epoch * settings.epochs)
+    total_steps = total_updates * accumulate
+    every = max(1, per_epoch // settings.evaluations_per_epoch) * accumulate
     checkpoints.mkdir(parents=True, exist_ok=True)
     adapter_config = {
         "fine_tune_type": "lora",
@@ -152,12 +155,13 @@ def train_qlora(
     report = Report()
     train(
         model,
-        optim.Adam(learning_rate=_schedule(settings.learning_rate, total_steps)),
+        optim.Adam(learning_rate=_schedule(settings.learning_rate, total_updates)),
         CacheDataset(train_set),
         CacheDataset(valid_set),
         args=TrainingArgs(
             batch_size=settings.batch_size,
             iters=total_steps,
+            grad_accumulation_steps=accumulate,
             val_batches=math.ceil(check_messages / settings.batch_size),
             steps_per_report=10,
             steps_per_eval=every,
@@ -176,7 +180,7 @@ def train_qlora(
     return TrainResult(
         trainable_parameters=int(trainable),
         total_parameters=full_parameters,
-        steps=total_steps,
+        steps=total_updates,
         best_checkpoint=str(best_file),
         best_check_loss=best_loss,
     )

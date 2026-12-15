@@ -91,6 +91,10 @@ class SqlCreateContext:
     """Measured: the longest answer is 143 tokens (2,000 random rows, Gemma tokenizer)."""
     max_length = 320
     """Measured: longest question + table 97 tokens, answer 143, about 40 for the wording."""
+    batch_size = 4
+    gradient_accumulation = 2
+    """Measured: full fine-tuning with 8 of the longest sequences per pass dropped free memory
+    by 5.9 GB, to the governor's 2.5 GB floor. 4 x 2 updates on the same 8 messages."""
     has_label_list = False
 
     def __init__(self, settings: Settings) -> None:
