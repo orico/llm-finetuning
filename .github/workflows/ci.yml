@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
 
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     # GitHub's Mac machines expose no usable Apple GPU, so tests marked `gpu`
