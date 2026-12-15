@@ -13,7 +13,7 @@ from ftbench.models import ModelInfo, existing_quantized_dir, local_files, param
 from ftbench.runs import RunFolder, atomic
 from ftbench.settings import Settings
 from ftbench.signals import Signal
-from ftbench.tasks import Banking77, Example
+from ftbench.tasks import Example, Task
 from ftbench.tasks.splits import Splits
 from ftbench.tracking import Tracker
 from ftbench.trainers import mlx_backend
@@ -26,7 +26,7 @@ MISTAKES_FILE = "start_model_mistakes.parquet"
 
 @dataclass(frozen=True)
 class TrainingRequest:
-    task: Banking77
+    task: Task
     splits: Splits
     model: ModelInfo
     signal: Signal
@@ -118,12 +118,13 @@ def _mistakes(request: TrainingRequest, examples: list[Example]) -> dict[int, st
     chats = [request.task.prompt(e, [], list_labels=False) for e in examples]
     answers = generator.answer(chats)
     parsed = [request.task.parse(a) for a in answers]
-    table = predictions_table(examples, [c[-1]["content"] for c in chats], answers, parsed)
+    prompts = [c[-1]["content"] for c in chats]
+    table = predictions_table(examples, prompts, answers, parsed, request.task.is_right)
     table.to_parquet(request.folder.path / MISTAKES_FILE)
     mistakes = {
         e.row_id: answer.strip()
         for e, answer, p in zip(examples, answers, parsed, strict=True)
-        if p.label != e.label and answer.strip()
+        if not request.task.is_right(p, e.label) and answer.strip()
     }
     if not mistakes:
         raise UnsupportedTrainingError("the start model made no mistakes to learn from")
@@ -198,13 +199,13 @@ def _train_trl(request: TrainingRequest) -> tuple[TrainResult, dict[str, Any]]:
         return result, {"domain_messages": request.spare_messages}
     if signal in (Signal.ORPO, Signal.KTO):
         build = signals.pairs if signal is Signal.ORPO else signals.marked
-        wrong = signals.random_wrong_labels(task, train_examples + check_examples, seed)
+        wrong = task.wrong_answers(train_examples + check_examples, seed)
         data = (build(task, train_examples, wrong), build(task, check_examples, wrong))
         return train_trl(signal, model_dir, weights_plan, *data, **common), {}
     if signal is Signal.DPO:
         mistakes = _mistakes(request, spare_sample(request))
         spare = request.task.examples("train", tuple(sorted(mistakes)))
-        check_wrong = signals.random_wrong_labels(task, check_examples, seed)
+        check_wrong = task.wrong_answers(check_examples, seed)
         result = train_trl(
             signal,
             model_dir,
@@ -225,7 +226,7 @@ def _train_trl(request: TrainingRequest) -> tuple[TrainResult, dict[str, Any]]:
             None,
             **common,
             start=_start_run(request),
-            reward=signals.right_intent_reward(task),
+            reward=signals.right_answer_reward(task),
             merge=True,
         )
         return result, {}

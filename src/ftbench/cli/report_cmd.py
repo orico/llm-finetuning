@@ -5,10 +5,10 @@ from typing import Annotated
 
 import typer
 
-from ftbench.report import build_report
+from ftbench.report import build_report, experiment_task
 from ftbench.runs.provenance import code_root
 from ftbench.settings import get_settings
-from ftbench.tasks.banking77 import Banking77
+from ftbench.tasks import build_task
 
 
 def report(
@@ -18,8 +18,7 @@ def report(
 ) -> None:
     """Write reports/<experiment>.md (table) and reports/figures/<experiment>.png (chart)."""
     settings = get_settings()
-    table, figure = build_report(
-        settings.runs_dir, experiment_file, code_root() / "reports", Banking77(settings).parse
-    )
+    task = build_task(experiment_task(experiment_file), settings)
+    table, figure = build_report(settings.runs_dir, experiment_file, code_root() / "reports", task)
     typer.echo(table.read_text())
     typer.echo(f"Written: {table} and {figure}")

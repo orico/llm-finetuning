@@ -32,9 +32,11 @@ def test_macro_scores_average_per_label_and_count_unreadable_against_recall() ->
 def test_score_reads_the_predictions_table() -> None:
     examples = [Example(1, "x", "a"), Example(2, "y", "b")]
     parsed = [ParsedAnswer("a", "exact"), ParsedAnswer(None, "no intent name found")]
-    table = predictions_table(examples, ["p1", "p2"], ["a", "??"], parsed)
+    table = predictions_table(
+        examples, ["p1", "p2"], ["a", "??"], parsed, lambda p, ref: p.label == ref
+    )
 
-    scores = score(table)
+    scores = score(table, label_metrics=True)
 
     assert (scores.n, scores.accuracy, scores.unreadable) == (2, 0.5, 1)
     assert list(table["correct"]) == [True, False]
@@ -57,3 +59,21 @@ def test_shots_have_different_labels_and_depend_on_the_seed() -> None:
 
     assert len({s.label for s in shots}) == 3
     assert shots == pick_shots(train, 3, seed=0)
+
+
+def test_a_task_without_a_label_list_gets_no_macro_scores() -> None:
+    examples = [Example(1, "x", "SELECT a"), Example(2, "y", "SELECT b")]
+    parsed = [ParsedAnswer("select a", "code"), ParsedAnswer("SELECT c", "code")]
+    table = predictions_table(
+        examples,
+        ["p1", "p2"],
+        ["x", "y"],
+        parsed,
+        lambda p, ref: (p.label or "").lower() == ref.lower(),
+    )
+
+    scores = score(table, label_metrics=False)
+
+    assert scores.accuracy == 0.5
+    assert (scores.macro_precision, scores.macro_recall, scores.macro_f1) == (None, None, None)
+    assert "macro_f1" not in scores.as_metrics()
