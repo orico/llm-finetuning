@@ -104,7 +104,8 @@ def _start_run(request: TrainingRequest) -> StartFrom:
 
 
 def _mistakes(request: TrainingRequest, examples: list[Example]) -> dict[int, str]:
-    """The start model's wrong answers on ``examples`` (all answers kept in a table)."""
+    """The start model's wrong answers on ``examples``, in its own words (readable or not),
+    by row. Every answer is kept in a table in the run folder."""
     from ftbench.evaluation import predictions_table
     from ftbench.trained_model import trained_model
 
@@ -118,11 +119,14 @@ def _mistakes(request: TrainingRequest, examples: list[Example]) -> dict[int, st
     parsed = [request.task.parse(a) for a in answers]
     table = predictions_table(examples, [c[-1]["content"] for c in chats], answers, parsed)
     table.to_parquet(request.folder.path / MISTAKES_FILE)
-    return {
-        e.row_id: p.label
-        for e, p in zip(examples, parsed, strict=True)
-        if p.label is not None and p.label != e.label
+    mistakes = {
+        e.row_id: answer.strip()
+        for e, answer, p in zip(examples, answers, parsed, strict=True)
+        if p.label != e.label and answer.strip()
     }
+    if not mistakes:
+        raise UnsupportedTrainingError("the start model made no mistakes to learn from")
+    return mistakes
 
 
 def _train_trl(request: TrainingRequest) -> tuple[TrainResult, dict[str, Any]]:

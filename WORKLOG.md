@@ -2,6 +2,33 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-15 — step 9, the training signals
+
+**Changed** (pull request for issue #9)
+
+| Item | State |
+|---|---|
+| Distillation (teacher labels from `qwen2.5:3b` in Ollama), continued pre-training then supervised, ORPO, KTO, DPO (from run 5's own mistakes), GRPO (reward 1 for the right intent), all on LoRA | Built; every one passed a quick end-to-end check |
+| Dependent jobs: input runs fixed at preparation, recorded in provenance | Built |
+| Governor memory: floor 2.5 GB, never-measured job 4 GB, doubling capped | Changed |
+| Test that the README methods table and `main.yaml` list the same 15 methods | Added |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Free memory while other agents worked | 6.8–14.0 GB of 24 GB, changing by the minute | `psutil` |
+| Quick checks (16 training messages, 1 pass, 8 test messages, 4 + 4 quiz questions) | All six signals pass; DPO built 32 pairs from 32 spare messages; ORPO's check-set scoring takes 29 s each time | Run folders in the scratchpad |
+
+**Problems found and fixed**
+
+| Problem | Fix |
+|---|---|
+| Every run stalled: with other programs holding 17 GB, a 4 GB floor plus a 6 GB guess fit nothing, and each memory stop doubled a job's expected memory without limit | Floor 2.5 GB, guess 4 GB (from measurements), doubling capped at 4 GB |
+| My quick GPU checks ran alongside the governor's jobs and pushed free memory under the floor, so the governor stopped its jobs | No GPU checks while the governor has jobs running |
+| DPO had no pairs when run 5's wrong answers named no intent | Every wrong answer, in the model's own words, is a rejected answer; no mistakes stops with a clear message |
+| Runs started from run 5 save a merged full copy, but answering looked for add-ons | The weights folder says what it holds (`adapter_config.json` or `config.json`) and answering follows it |
+
 ## 2026-12-15 — step 8, the weights methods
 
 **Changed** (pull request for issue #8)

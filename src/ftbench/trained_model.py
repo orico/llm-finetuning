@@ -8,7 +8,10 @@ from ftbench.generation import Generator, HfGenerator, MlxGenerator
 from ftbench.models import ModelInfo, local_files, quantized_dir
 from ftbench.runs import RunFolder
 from ftbench.settings import Settings
-from ftbench.weights import WeightsMethod, plan
+from ftbench.weights import WeightsMethod
+
+ADAPTER_CONFIG = "adapter_config.json"
+"""Present when the trained weights are add-ons; a full trained copy has config.json instead."""
 
 
 @dataclass(frozen=True)
@@ -18,8 +21,6 @@ class TrainedModel:
     """None for the untrained baselines."""
     folder: RunFolder
     quantized: Path
-    merged: bool = False
-    """The run saved a full copy with its add-ons merged in (runs started from another run)."""
 
     @property
     def forgetting_model(self) -> tuple[Path, Path | None]:
@@ -28,11 +29,9 @@ class TrainedModel:
             return self.base_dir, None
         if self.weights is WeightsMethod.QLORA:
             return self.folder.path / "fused", None
-        if self.merged:
-            return self.folder.weights_dir, None
-        if plan(self.weights, str(self.base_dir)).peft_config is None:
-            return self.folder.weights_dir, None
-        return self.base_dir, self.folder.weights_dir
+        if (self.folder.weights_dir / ADAPTER_CONFIG).exists():
+            return self.base_dir, self.folder.weights_dir
+        return self.folder.weights_dir, None
 
     def generator(self, *, batch_size: int, max_new_tokens: int) -> Generator:
         if self.weights is WeightsMethod.QLORA:
@@ -57,13 +56,10 @@ def trained_model(
     weights: WeightsMethod | None,
     folder: RunFolder,
     settings: Settings,
-    *,
-    merged: bool = False,
 ) -> TrainedModel:
     return TrainedModel(
         base_dir=local_files(model, settings),
         weights=weights,
         folder=folder,
         quantized=quantized_dir(model, settings),
-        merged=merged,
     )
