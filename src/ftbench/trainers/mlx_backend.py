@@ -3,7 +3,7 @@
 PEFT's own 4-bit path needs NVIDIA-only code, so QLoRA runs here. Training uses
 the same settings as the TRL backend (decision 0007). MLX cannot resume an
 optimizer mid-run, so a stopped QLoRA training restarts from the beginning (it
-takes minutes); every checkpoint is still kept.
+takes minutes); every checkpoint is kept while the run may resume.
 """
 
 import json
