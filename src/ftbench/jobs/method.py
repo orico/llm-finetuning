@@ -49,7 +49,8 @@ class MethodParams(JobParams):
     eval_batch_size: int = 16
     max_new_tokens: int = 24
     forgetting_questions: int = 500
-    forgetting_batch_size: int = 16
+    forgetting_batch_size: int = 2
+    """Measured: batch 16 took 8.8 GB of free memory (262,144-word score tables), batch 2 2.9 GB."""
     training: TrainingParams | None = None
 
 

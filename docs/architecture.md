@@ -45,7 +45,7 @@ flowchart LR
 | `worker` | One job's process: polite-stop handler, then the runner's `execute_run` | `python -m ftbench.worker <folder>` | built |
 | `governor` | Queue (SQLite), resource sampling, pure decision rules, process supervisor, control actions, daemon loop, launcher | `Queue`, `decide()`, `Governor.tick()`, `ftbench governor …` | built |
 | `stopping` | The polite stop: SIGTERM sets a flag that jobs check at safe points | `stop_requested()`, `raise_if_stop_requested()` | built |
-| `reproduce` | Rebuild any job from its folder, rerun, compare | `reproduce(run_id)` | planned |
+| `reproduce` | Rerun any job from its saved spec after checking the code; compare scores within noise bands | `reproduce()`, `compare_results()` | built |
 | `report` | Results table and chart | `build_report(experiment)` | planned |
 
 Details: [governor.md](governor.md), [reproducibility.md](reproducibility.md).

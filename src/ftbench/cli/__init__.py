@@ -3,7 +3,15 @@
 import typer
 
 from ftbench import __version__
-from ftbench.cli import data_cmd, governor_cmd, jobs_cmd, mlflow_cmd, run_cmd, selftest_cmd
+from ftbench.cli import (
+    data_cmd,
+    governor_cmd,
+    jobs_cmd,
+    mlflow_cmd,
+    reproduce_cmd,
+    run_cmd,
+    selftest_cmd,
+)
 
 app = typer.Typer(help="Compare LLM fine-tuning methods.", no_args_is_help=True)
 app.add_typer(mlflow_cmd.app, name="mlflow")
@@ -20,6 +28,8 @@ for command in (
     app.command()(command)
 app.command(name="run")(run_cmd.run)
 app.command(name="selftest")(selftest_cmd.selftest)
+app.command(name="reproduce")(reproduce_cmd.reproduce_command)
+app.command(name="compare")(reproduce_cmd.compare_command)
 
 
 @app.callback()

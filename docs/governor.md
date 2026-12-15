@@ -47,3 +47,4 @@ ftbench governor pause / resume / stop       # stop leaves running jobs alive; t
 |---|---|
 | Measure whether 2 GPU jobs at once finish sooner than one after another | Moved to step 6: it needs real training jobs, which arrive there. `max_gpu_jobs` stays 1 until then |
 | The governor updates the progress side bar after each job | Dropped: the side bar's steps belong to the working session, which reports them itself |
+| Exact memory per job | Not possible from outside: memory the Apple GPU uses is not in a process's resident memory. The governor measures resident memory and doubles a job's expected memory each time it has to stop it for memory |

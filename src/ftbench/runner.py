@@ -36,8 +36,15 @@ def _check(policy: CodePolicy) -> None:
     )
 
 
+def resolve(spec: JobSpec) -> JobSpec:
+    """The spec with every job setting filled in, defaults included, so the record shows
+    exactly what ran even if a default changes later."""
+    return spec.model_copy(update={"params": build_job(spec).params.model_dump(mode="json")})
+
+
 def prepare_run(spec: JobSpec, settings: Settings, policy: CodePolicy) -> RunFolder:
-    """Check the code, then make the run folder with its spec and provenance."""
+    """Check the code, then make the run folder with its resolved spec and provenance."""
+    spec = resolve(spec)
     job = build_job(spec)
     state = read_code_state(code_root())
     check_code(

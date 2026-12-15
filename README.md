@@ -73,7 +73,7 @@ The Hugging Face account behind the token must have accepted the Gemma terms on 
 | `ftbench submit <experiment.yaml>` | Queue an experiment's jobs for the governor (`--job` to pick some); returns at once | `ftbench submit configs/experiments/check.yaml` | available |
 | `ftbench governor start/stop/status/pause/resume` | Control the governor, the background program that starts jobs within the Mac's limits (whole-Mac CPU under 80%, memory, disk) | `ftbench governor start` | available |
 | `ftbench status`, `logs`, `freeze`, `thaw`, `cancel` | Watch and control jobs by their number in `ftbench status` (or `all`) | `ftbench logs 3 --follow` | available |
-| `ftbench reproduce <run-id>` / `compare <a> <b>` | Rerun any job from its saved record and compare | `ftbench reproduce <run-id>` | planned |
+| `ftbench reproduce <run-id>` / `compare <a> <b>` | Rerun any job from its saved record (refused if the code changed, unless allowed and recorded), and compare two runs within their noise bands | `ftbench reproduce <run-id> --wait` | available |
 | `ftbench report <experiment>` | Results table and chart | `ftbench report main` | planned |
 
 ## Folder layout
