@@ -55,7 +55,7 @@ cd llm-finetuneing
 cp .env.example .env          # then put your Hugging Face token in it
 uv sync                       # creates the one shared .venv
 uv run ftbench --help
-uv run ftbench selftest       # checks every library path on the Apple GPU (~5 min)
+uv run ftbench selftest       # the checks CI skips: every library path on the Apple GPU, slow tests (~5 min)
 ```
 
 The Hugging Face account behind the token must have accepted the Gemma terms on the model page.
@@ -66,7 +66,7 @@ The Hugging Face account behind the token must have accepted the Gemma terms on 
 |---|---|---|---|
 | `ftbench version` | Print the installed version | `ftbench version` | available |
 | `ftbench run <experiment.yaml> --job <name>` | Run one job now, in this terminal; prints where its record is. Refuses uncommitted or unmerged code unless `--allow-dirty` / `--allow-unmerged` (recorded) | `ftbench run configs/experiments/check.yaml --job check` | available |
-| `ftbench selftest` | Run the checks that need the Apple GPU: one training step of every library path, MLX QLoRA, the forgetting check | `ftbench selftest` | available |
+| `ftbench selftest` | Run the checks CI skips: one training step of every library path on the Apple GPU, MLX QLoRA, the forgetting check, and slow tests such as a real MLflow server | `ftbench selftest` | available |
 | `ftbench mlflow up` / `down` / `status` | Start, stop or inspect the local MLflow run viewer at http://127.0.0.1:5050 | `ftbench mlflow up` | available |
 | `ftbench mlflow sync` | Send every finished run MLflow is missing (for example, runs made while it was down) | `ftbench mlflow sync` | available |
 | `ftbench data fetch` | Download all datasets used, save splits | `ftbench data fetch` | planned |
