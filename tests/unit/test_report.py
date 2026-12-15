@@ -33,6 +33,7 @@ def write_run(
     right = round(accuracy * ANSWERS)
     pd.DataFrame(
         {
+            "row_id": list(range(ANSWERS)),
             "label": ["right"] * ANSWERS,
             "answer": ["Right"] * right + ["wrong"] * (ANSWERS - right),
             "parsed_label": [None] * ANSWERS,  # as saved by an older reader that missed "Right"
@@ -119,4 +120,5 @@ def test_table_shows_gain_beyond_noise_and_the_report_files_are_written(tmp_path
     assert "1.400%" in table
     assert "| 1.0 MB |" in table, "only weight files count, not the tokenizer"
     assert markdown_file.read_text().startswith("# Results: main")
+    assert "## Which differences are real" in markdown_file.read_text()
     assert figure.stat().st_size > 0
