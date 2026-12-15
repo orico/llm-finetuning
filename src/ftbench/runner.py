@@ -47,11 +47,17 @@ class MissingInputError(LookupError):
 
 
 def latest_finished_run(runs_dir: Path, experiment: str, name: str) -> RunFolder:
-    """The newest finished run of job ``name`` in ``experiment``."""
+    """The newest finished run of job ``name`` in ``experiment``. Reruns made by
+    `ftbench reproduce` only check an earlier run, so they are never picked."""
     for spec_file in sorted((runs_dir / experiment).glob(f"*-{name}-*/spec.yaml"), reverse=True):
         folder = RunFolder(spec_file.parent)
         status = folder.status()
-        if folder.read_spec()["name"] == name and status and status["state"] == RunState.DONE:
+        if (
+            folder.read_spec()["name"] == name
+            and status
+            and status["state"] == RunState.DONE
+            and not folder.is_rerun
+        ):
             return folder
     raise MissingInputError(f"no finished run of {name!r} in experiment {experiment!r}")
 

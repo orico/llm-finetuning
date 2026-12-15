@@ -1,14 +1,18 @@
 """The results report: one table and one chart from the finished runs' folders."""
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
+
 from ftbench.config import load_experiment
-from ftbench.evaluation import Z_95
-from ftbench.reproduce import REPRODUCES_TAG
-from ftbench.runs import RunFolder, RunState, atomic
+from ftbench.evaluation import Z_95, Scores, reparse, score
+from ftbench.runner import MissingInputError, latest_finished_run
+from ftbench.runs import RunFolder, atomic
+from ftbench.tasks import ParsedAnswer
 from ftbench.trainers.dispatch import weight_file_bytes
 
 BASELINE = "zero-shot"
@@ -25,35 +29,31 @@ class Row:
     run_id: str
     folder: Path
     result: dict[str, Any]
+    scores: Scores
+    """Test scores from the run's saved answers, read by the current answer reader."""
 
     @property
     def accuracy(self) -> float:
-        return float(self.result["scores"]["accuracy"])
+        return self.scores.accuracy
 
     @property
     def band(self) -> float:
-        return float(self.result["scores"]["accuracy_band"])
+        return self.scores.accuracy_band
 
 
-def latest_results(runs_dir: Path, experiment_file: Path) -> list[Row]:
-    """The newest finished run of every method in the experiment file, in file order;
-    reruns made by `ftbench reproduce` are left out."""
+def latest_results(
+    runs_dir: Path, experiment_file: Path, parse: Callable[[str], ParsedAnswer]
+) -> list[Row]:
+    """The newest finished run of every method in the experiment file, in file order
+    (reruns made by `ftbench reproduce` are left out), scored again from its saved answers
+    with ``parse``, so a fix to the answer reader reaches every run."""
     rows = []
     for spec in load_experiment(experiment_file):
         if spec.kind in HELPER_KINDS:
             continue
-        newest: RunFolder | None = None
-        for spec_file in sorted((runs_dir / spec.experiment).glob(f"*-{spec.name}-*/spec.yaml")):
-            folder = RunFolder(spec_file.parent)
-            status = folder.status() or {}
-            tags = atomic.read_json(folder.provenance_file).get("tags") or {}
-            if (
-                folder.read_spec()["name"] == spec.name
-                and status.get("state") == RunState.DONE
-                and REPRODUCES_TAG not in tags
-            ):
-                newest = folder
-        if newest is None:
+        try:
+            folder = latest_finished_run(runs_dir, spec.experiment, spec.name)
+        except MissingInputError:
             continue
         training = spec.params.get("training") or {}
         rows.append(
@@ -61,9 +61,10 @@ def latest_results(runs_dir: Path, experiment_file: Path) -> list[Row]:
                 name=spec.name,
                 signal=training.get("signal", "supervised") if training else "none",
                 weights=training.get("weights", "none") if training else "none",
-                run_id=newest.run_id,
-                folder=newest.path,
-                result=atomic.read_json(newest.result_file),
+                run_id=folder.run_id,
+                folder=folder.path,
+                result=atomic.read_json(folder.result_file),
+                scores=score(reparse(pd.read_parquet(folder.predictions_file), parse)),
             )
         )
     return rows
@@ -85,7 +86,7 @@ def markdown(rows: list[Row]) -> str:
     )
     lines = [header]
     for row in rows:
-        scores, training = row.result["scores"], row.result.get("training") or {}
+        training = row.result.get("training") or {}
         gain, beyond = _gain(row, base) if base else (0.0, False)
         quizzes = []
         for quiz in QUIZZES:
@@ -98,8 +99,8 @@ def markdown(rows: list[Row]) -> str:
         lines.append(
             f"| {row.name} | {row.signal} | {row.weights} "
             f"| {row.accuracy:.1%} (±{row.band * 100:.1f}) "
-            f"| {gain * 100:+.1f}{' (beyond noise)' if beyond else ''} | {scores['macro_f1']:.3f} "
-            f"| {int(scores['unreadable'])} | {quizzes[0]} | {quizzes[1]} "
+            f"| {gain * 100:+.1f}{' (beyond noise)' if beyond else ''} | {row.scores.macro_f1:.3f} "
+            f"| {row.scores.unreadable} | {quizzes[0]} | {quizzes[1]} "
             f"| {f'{share:.3%}' if share is not None else '—'} "
             f"| {f'{size / 1e6:,.1f} MB' if size else '—'} "
             f"| {f'{seconds / 60:.1f} min' if seconds else '—'} | `{row.run_id}` |"
@@ -107,7 +108,9 @@ def markdown(rows: list[Row]) -> str:
     note = (
         f"\nAccuracy on 1,000 official Banking77 test messages; band = {Z_95} x sqrt(p(1-p)/n). "
         'A gain is "beyond noise" when it exceeds the combined band of both runs. HellaSwag and '
-        "PIQA: 500 fixed questions each; the change is in points against zero-shot (untrained).\n"
+        "PIQA: 500 fixed questions each; the change is in points against zero-shot (untrained). "
+        "Test scores are worked out again from each run's saved answers with the current "
+        "answer reader.\n"
     )
     return "\n".join(lines) + "\n" + note
 
@@ -147,9 +150,11 @@ def chart(rows: list[Row], path: Path) -> None:
     plt.close(figure)
 
 
-def build_report(runs_dir: Path, experiment_file: Path, out_dir: Path) -> tuple[Path, Path]:
+def build_report(
+    runs_dir: Path, experiment_file: Path, out_dir: Path, parse: Callable[[str], ParsedAnswer]
+) -> tuple[Path, Path]:
     """Write ``<experiment>.md`` and ``figures/<experiment>.png`` in ``out_dir``."""
-    rows = latest_results(runs_dir, experiment_file)
+    rows = latest_results(runs_dir, experiment_file, parse)
     experiment = load_experiment(experiment_file)[0].experiment
     table, figure = out_dir / f"{experiment}.md", out_dir / "figures" / f"{experiment}.png"
     out_dir.mkdir(parents=True, exist_ok=True)

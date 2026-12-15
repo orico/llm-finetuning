@@ -8,10 +8,8 @@ from typing import Any
 
 from ftbench.config import JobSpec
 from ftbench.governor.queue import Queue
-from ftbench.runs import RunFolder, atomic
+from ftbench.runs import REPRODUCES_TAG, RunFolder, atomic
 from ftbench.runs.provenance import code_root, read_code_state
-
-REPRODUCES_TAG = "reproduces"
 
 
 class RunNotFoundError(LookupError):
