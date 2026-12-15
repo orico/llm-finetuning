@@ -13,3 +13,16 @@ jobs:
     params: {list_labels: false, training: {weights: lora}}
   - name: full
     params: {list_labels: false, training: {weights: full}}
+  - name: last-layers
+    params: {list_labels: false, training: {weights: last-layers}}
+  - name: quantize
+    kind: quantize
+  - name: qlora
+    depends_on: [quantize]
+    params: {list_labels: false, training: {weights: qlora}}
+  - name: dora
+    params: {list_labels: false, training: {weights: dora}}
+  - name: ia3
+    params: {list_labels: false, training: {weights: ia3}}
+  - name: prompt-tuning
+    params: {list_labels: false, training: {weights: prompt-tuning}}

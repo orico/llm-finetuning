@@ -10,9 +10,11 @@ The plain-English explanation of each of the 15 runs is the methods table in the
 |---|---|---|
 | Full fine-tuning | 100% | Definition |
 | Last 4 of 18 layers | ~8% | Model config: the word table (262,144 words × 640) holds ~62% of the weights, the 18 layers the rest |
-| LoRA, rank 8, all linear layers | measured per run | The library reports it; each run records it |
-| QLoRA through MLX, rank 8, 16 layers | 0.63% (1.688 million of 268.1 million) | Measured: `mlx_lm lora` output in the GPU check |
-| DoRA, IA3, prompt tuning | measured per run | The library reports it; each run records it |
+| LoRA, rank 16, all linear layers | 1.40% (3.80 million of 271.9 million with the add-ons) | Quick check, `training.json` |
+| QLoRA through MLX, rank 16, all layers | 1.42% (3.80 million of 268.1 million) | Quick check; the 268.1 million is read from the model files, because MLX's 4-bit arrays pack 8 weights per stored number |
+| IA3 | 0.017% | Quick check |
+| Prompt tuning, 20 virtual words | 0.005% | Quick check |
+| DoRA | measured by its run | `training.json` |
 
 ## Libraries, and whether each path works on this Mac
 

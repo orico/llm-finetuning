@@ -36,8 +36,9 @@ flowchart LR
 | `tasks` | Banking77: official rows, seeded balanced splits saved as row lists, prompts with or without the intent list, answer parsing | `Banking77`, `parse_label()`, `make_splits()` | built |
 | `signals` | Turn a training signal into a training dataset (supervised: question and right answer) | `Signal`, `supervised()` | built (others in step 9) |
 | `weights` | Turn a weights method into a PEFT configuration or a set of frozen layers; default learning rates | `WeightsMethod`, `plan()` | built |
-| `trainers` | Train through TRL with check-set loss, kept checkpoints, resume, polite stop; save the best weights | `train_supervised()`, `fit()` | built (MLX in step 8) |
-| `generation` | Greedy answers from the pinned model, optionally with trained weights, batched by length on the Apple GPU | `Generator.answer(chats)`, `HfGenerator` | built (MLX and Ollama later) |
+| `trainers` | TRL backend (check-set loss, kept checkpoints, resume, polite stop); MLX backend for QLoRA on a 4-bit copy; `dispatch` picks the backend and records the training | `dispatch.train()`, `train_supervised()`, `train_qlora()` | built |
+| `trained_model` | Where a run's answers and forgetting check come from: base model, trained copy, add-on weights, or 4-bit model with QLoRA add-ons | `trained_model()` | built |
+| `generation` | Greedy answers: Transformers (base, trained copy or add-ons) or MLX (4-bit with QLoRA add-ons) | `Generator.answer(chats)`, `HfGenerator`, `MlxGenerator` | built |
 | `evaluation` | Predictions table, accuracy with its 95% band, macro-F1, unreadable count; forgetting-check scoring | `predictions_table()`, `score()`, `forgetting_check()` | built |
 | `forgetting` | Runs the forgetting check in a fresh process (lm-eval deadlocks in a process that already used the model and tokenizer threads) | `run_in_fresh_process()` | built |
 | `pipeline` | Ordered stages of one run; each finished stage leaves a marker and is skipped on resume | `run_stages(folder, tracker, stages)` | built |

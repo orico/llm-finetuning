@@ -1,23 +1,22 @@
 """The main experiment's job: one method on the task, from (optional) training to scores."""
 
 import random
-from dataclasses import asdict
-from pathlib import Path
 
 import pandas as pd
 
 from ftbench.evaluation import predictions_table, score
 from ftbench.forgetting import run_in_fresh_process
-from ftbench.generation import HfGenerator
 from ftbench.jobs.base import Job, JobContext, JobParams, ResourceClass
 from ftbench.jobs.registry import register
-from ftbench.models import get_model, local_files
+from ftbench.models import get_model
 from ftbench.pipeline import Stage, run_stages
 from ftbench.runs import atomic
-from ftbench.signals import Signal, supervised
+from ftbench.signals import Signal
 from ftbench.tasks import Banking77, Example
-from ftbench.trainers.trl_backend import TrainSettings, train_supervised
-from ftbench.weights import DEFAULT_LEARNING_RATE, WeightsMethod, plan
+from ftbench.trained_model import trained_model
+from ftbench.trainers import dispatch
+from ftbench.trainers.trl_backend import TrainSettings
+from ftbench.weights import DEFAULT_LEARNING_RATE, WeightsMethod
 
 PREDICTIONS_FILE = "predictions.parquet"
 
@@ -79,20 +78,19 @@ class MethodJob(Job[MethodParams]):
         settings, folder, tracker = context.settings, context.folder, context.tracker
         task = Banking77(settings)
         splits = task.splits()
-        model_dir = local_files(get_model(self.params.model), settings)
+        model = get_model(self.params.model)
+        training = self.params.training
+        result_model = trained_model(
+            model, training.weights if training else None, folder, settings
+        )
         test_rows = splits.test[: self.params.test_limit]
         predictions = folder.path / PREDICTIONS_FILE
         forgetting = folder.path / "forgetting.json"
-
-        training = self.params.training
-        trained_model_dir, adapter_dir = self._trained_model(model_dir, folder.weights_dir)
         training_file = folder.path / "training.json"
 
         def train() -> None:
             assert training is not None
-            train_examples = task.examples("train", splits.train[: training.train_limit])
-            check_examples = task.examples("train", splits.check)
-            settings_for_run = TrainSettings(
+            run_settings = TrainSettings(
                 epochs=training.epochs,
                 learning_rate=training.learning_rate or DEFAULT_LEARNING_RATE[training.weights],
                 batch_size=training.batch_size,
@@ -100,28 +98,22 @@ class MethodJob(Job[MethodParams]):
                 evaluations_per_epoch=training.evaluations_per_epoch,
                 seed=self.spec.seed,
             )
-            tracker.log_params({"learning_rate": settings_for_run.learning_rate})
-            result = train_supervised(
-                model_dir,
-                plan(training.weights, str(model_dir)),
-                supervised(task, train_examples),
-                supervised(task, check_examples),
-                settings_for_run,
-                checkpoints=folder.checkpoints_dir,
-                weights_dir=folder.weights_dir,
-                tracker=tracker,
+            tracker.log_params({"learning_rate": run_settings.learning_rate})
+            record = dispatch.train(
+                dispatch.TrainingRequest(
+                    task=task,
+                    model=model,
+                    signal=training.signal,
+                    weights=training.weights,
+                    train_examples=task.examples("train", splits.train[: training.train_limit]),
+                    check_examples=task.examples("train", splits.check),
+                    settings=run_settings,
+                    folder=folder,
+                    tracker=tracker,
+                    bench=settings,
+                )
             )
-            atomic.write_json(
-                training_file,
-                {
-                    **asdict(result),
-                    "trainable_share": result.trainable_parameters / result.total_parameters,
-                    "learning_rate": settings_for_run.learning_rate,
-                    "weights_bytes": sum(
-                        f.stat().st_size for f in folder.weights_dir.rglob("*") if f.is_file()
-                    ),
-                },
-            )
+            atomic.write_json(training_file, record)
 
         def answer() -> None:
             shots = pick_shots(
@@ -129,12 +121,8 @@ class MethodJob(Job[MethodParams]):
             )
             examples = task.examples("test", test_rows)
             chats = [task.prompt(e, shots, list_labels=self.params.list_labels) for e in examples]
-            generator = HfGenerator(
-                trained_model_dir,
-                model_dir,
-                adapter_dir=adapter_dir,
-                batch_size=self.params.eval_batch_size,
-                max_new_tokens=self.params.max_new_tokens,
+            generator = result_model.generator(
+                batch_size=self.params.eval_batch_size, max_new_tokens=self.params.max_new_tokens
             )
             answers = generator.answer(
                 chats, progress=lambda n: tracker.log_metrics({"answered": n}, step=n)
@@ -144,9 +132,10 @@ class MethodJob(Job[MethodParams]):
             predictions_table(examples, prompts, answers, parsed).to_parquet(predictions)
 
         def check_forgetting() -> None:
+            model_dir, adapter_dir = result_model.forgetting_model
             run_in_fresh_process(
                 {
-                    "model_dir": str(trained_model_dir),
+                    "model_dir": str(model_dir),
                     "adapter_dir": str(adapter_dir) if adapter_dir else None,
                     "questions": self.params.forgetting_questions,
                     "seed": self.spec.seed,
@@ -185,12 +174,3 @@ class MethodJob(Job[MethodParams]):
                 "seconds": seconds,
             },
         )
-
-    def _trained_model(self, model_dir: Path, weights_dir: Path) -> tuple[Path, Path | None]:
-        """Where answers come from: (model folder, add-on weights folder or None)."""
-        training = self.params.training
-        if training is None:
-            return model_dir, None
-        if plan(training.weights, str(model_dir)).peft_config is None:
-            return weights_dir, None
-        return model_dir, weights_dir
