@@ -4,6 +4,7 @@ import typer
 
 from ftbench import __version__
 from ftbench.cli import (
+    clean_cmd,
     data_cmd,
     governor_cmd,
     jobs_cmd,
@@ -32,6 +33,7 @@ app.command(name="selftest")(selftest_cmd.selftest)
 app.command(name="reproduce")(reproduce_cmd.reproduce_command)
 app.command(name="compare")(reproduce_cmd.compare_command)
 app.command(name="report")(report_cmd.report)
+app.command(name="clean-checkpoints")(clean_cmd.clean_checkpoints)
 
 
 @app.callback()
