@@ -7,9 +7,11 @@
 | Model | `google/gemma-3-270m-it`, revision `ac82b4e820` (18 layers, width 640, vocabulary 262,144) | Model config and Hugging Face API |
 | Task | Banking77 (PolyAI, ACL NLP4ConvAI workshop 2020): 10,003 training / 3,080 test messages, 77 intents, mean message 59 characters | Hugging Face dataset API |
 | Training data | 1,000 messages (~13 per intent), 2 passes | Choice |
-| Check set | 300 other training messages, for picking the best checkpoint | Choice |
+| Check set | 300 other training messages, for picking the best checkpoint (by their loss, so no answers need writing) | Choice |
+| Spare pool | The other 8,703 training messages: the only source of extra data (3,000 unlabelled messages for run 11, 1,000 messages for run 14's wrong answers, 300 for run 15) | Choice |
 | Test | 1,000 fixed messages from the official test set; noise band ±3.1 points at 50% accuracy (1.96 × √(0.25 / 1,000)) | Computed |
-| Forgetting check | 100 MMLU + 100 HellaSwag questions via lm-evaluation-harness | Choice |
+| Forgetting check | 500 HellaSwag + 500 PIQA questions via lm-evaluation-harness, fixed positions; 135 s per run | Measured; [decision 0005](decisions/0005-forgetting-check-hellaswag-piqa.md) |
+| Wrong answers for ORPO and KTO | A random wrong intent per message, seeded | Choice |
 | Settings | Each library's recommended settings per method, seed 0 | Choice |
 
 ### The 15 runs
@@ -32,7 +34,7 @@
 | 14 | DPO | right label vs run 5's wrong answers | LoRA | run 5 | TRL | 5.0 min |
 | 15 | GRPO | 300 messages × 4 tries, reward 1 if right | LoRA | run 5 | TRL | 5.6 min |
 
-**Times are estimates, not measurements.** They come from measured message lengths, an assumed GPU speed and rule-of-thumb factors. Run 5 runs first and is timed; its measured speed replaces these numbers, and any run that measures over 10 minutes gets fewer training examples.
+**Times are estimates, not measurements**, except the forgetting check, which was measured at 135 s and comes on top of each trained run's time. The estimates come from measured message lengths, an assumed GPU speed and rule-of-thumb factors. Run 5 runs first and is timed; its measured speed replaces these numbers, and any run that measures over 10 minutes gets fewer training examples.
 
 **Fallback.** If neither run 5 nor run 3 beats run 1 by more than 5 points (combined noise of two 1,000-question scores, √2 × 3.1 = 4.4, rounded up), the model switches to `Qwen/Qwen3-0.6B` and the runs are repeated.
 

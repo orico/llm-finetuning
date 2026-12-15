@@ -16,12 +16,36 @@ The main experiment has 15 runs: 2 baselines without training, 7 ways of choosin
 | Part | State |
 |---|---|
 | Repository, tooling, CI, docs | done |
-| Run folders, tracking (MLflow), settings | next |
-| Governor (background run supervisor) | planned |
+| Run folders, tracking (MLflow), settings, jobs interface, GPU checks of every library | done |
+| Governor (background run supervisor) | next |
 | Data, task, scoring | planned |
 | The 15 runs | planned |
 
 Progress and decisions are logged in [WORKLOG.md](WORKLOG.md); work items are GitHub issues under the "Main experiment" milestone.
+
+## The methods, in plain English
+
+Every fine-tuning method is two separate choices: **what the model learns from** and **which of its weights (the numbers inside the model) are allowed to change**. The runs below change one choice at a time. Details and sources: [docs/methods.md](docs/methods.md).
+
+| # | Method | Learns from | Weights changed | In plain English | Runs with |
+|---|---|---|---|---|---|
+| 1 | Zero-shot | nothing | none | Ask the untrained model, listing the 77 possible intents in the question. The bar every method must beat | job `zero-shot` |
+| 2 | 5-example prompt | nothing | none | Same, but the question also shows 5 solved examples. Tests how far you get without any training | job `five-shot` |
+| 3 | Full fine-tuning | right answers | all 270 million | Show the model each message with its right intent and nudge every weight towards it. Strongest, but changes the most and costs the most memory | job `full` |
+| 4 | Last layers only | right answers | the last 4 of 18 layers (~8%) | Same, but only the top of the model may change; the rest stays as Google trained it | job `last-layers` |
+| 5 | LoRA | right answers | small add-on tables (~1–3% of the size) | The original weights stay frozen; the model learns small extra tables that adjust its answers. The usual default | job `lora` |
+| 6 | QLoRA | right answers | add-on tables on a 4-bit copy | LoRA on a compressed copy of the model (each weight stored in 4 bits instead of 32), which needs far less memory | job `qlora` |
+| 7 | DoRA | right answers | add-on tables, split into size and direction | A LoRA variant that learns how much and in which direction each weight moves, separately | job `dora` |
+| 8 | IA3 | right answers | tiny scaling factors (<0.1%) | Learns one multiplier per channel that turns parts of the model up or down. Very small | job `ia3` |
+| 9 | Prompt tuning | right answers | 20 learned "virtual words" | The model is untouched; it learns 20 made-up words placed before every question that steer it | job `prompt-tuning` |
+| 10 | Distillation | answers from a bigger model | LoRA tables | A bigger model (Qwen 2.5 3B, run locally in Ollama) labels the messages, and the small model learns from its labels instead of the official ones | job `distillation` |
+| 11 | Continued pre-training, then supervised | unlabelled bank messages, then right answers | LoRA tables | First the model reads 3,000 bank messages without labels to learn the domain's language, then learns the intents | job `continued-pretraining` |
+| 12 | ORPO | right vs wrong answer pairs | LoRA tables | Learns the right intent and, in the same step, to like it more than a wrong one | job `orpo` |
+| 13 | KTO | single answers marked good or bad | LoRA tables | Learns from answers that are only marked "good" or "bad", without pairing them | job `kto` |
+| 14 | DPO | right vs its own wrong answers | LoRA tables, starting from run 5 | Takes the LoRA model, collects its mistakes, and teaches it to prefer the right intent over each mistake | job `dpo` |
+| 15 | GRPO (reinforcement learning) | a score for each try | LoRA tables, starting from run 5 | The model answers each message 4 times; tries that name the right intent get a reward of 1, and the model shifts towards them | job `grpo` |
+
+Every run is checked the same way: accuracy on 1,000 official test messages (noise about ±3 points), and a forgetting check on 500 HellaSwag + 500 PIQA questions (two standard common-sense quizzes) to see whether training damaged general skills. The job names come from `configs/experiments/main.yaml`, which arrives with the first runs.
 
 ## Quick start
 
@@ -31,22 +55,26 @@ cd llm-finetuneing
 cp .env.example .env          # then put your Hugging Face token in it
 uv sync                       # creates the one shared .venv
 uv run ftbench --help
+uv run ftbench selftest       # checks every library path on the Apple GPU (~5 min)
 ```
 
 The Hugging Face account behind the token must have accepted the Gemma terms on the model page.
 
 ## Commands
 
-| Command | Does | State |
-|---|---|---|
-| `ftbench version` | Print the installed version | available |
-| `ftbench data fetch` | Download all datasets used, save splits | planned |
-| `ftbench submit <experiment.yaml>` | Queue an experiment's runs for the governor | planned |
-| `ftbench governor start/stop/status/pause/resume` | Control the background run supervisor | planned |
-| `ftbench status`, `logs`, `freeze`, `thaw`, `cancel` | Watch and control runs | planned |
-| `ftbench reproduce <run-id>` / `compare <a> <b>` | Rerun a run from its saved record and compare | planned |
-| `ftbench report <experiment>` | Results table and chart | planned |
-| `ftbench mlflow up/down/status/sync` | Serve and sync the MLflow run viewer | planned |
+| Command | Does | Example | State |
+|---|---|---|---|
+| `ftbench version` | Print the installed version | `ftbench version` | available |
+| `ftbench run <experiment.yaml> --job <name>` | Run one job now, in this terminal; prints where its record is. Refuses uncommitted or unmerged code unless `--allow-dirty` / `--allow-unmerged` (recorded) | `ftbench run configs/experiments/check.yaml --job check` | available |
+| `ftbench selftest` | Run the checks that need the Apple GPU: one training step of every library path, MLX QLoRA, the forgetting check | `ftbench selftest` | available |
+| `ftbench mlflow up` / `down` / `status` | Start, stop or inspect the local MLflow run viewer at http://127.0.0.1:5050 | `ftbench mlflow up` | available |
+| `ftbench mlflow sync` | Send every finished run MLflow is missing (for example, runs made while it was down) | `ftbench mlflow sync` | available |
+| `ftbench data fetch` | Download all datasets used, save splits | `ftbench data fetch` | planned |
+| `ftbench submit <experiment.yaml>` | Queue an experiment's runs for the governor | `ftbench submit configs/experiments/main.yaml` | planned |
+| `ftbench governor start/stop/status/pause/resume` | Control the background run supervisor | `ftbench governor start` | planned |
+| `ftbench status`, `logs`, `freeze`, `thaw`, `cancel` | Watch and control runs | `ftbench status` | planned |
+| `ftbench reproduce <run-id>` / `compare <a> <b>` | Rerun any job from its saved record and compare | `ftbench reproduce <run-id>` | planned |
+| `ftbench report <experiment>` | Results table and chart | `ftbench report main` | planned |
 
 ## Folder layout
 

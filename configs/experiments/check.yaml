@@ -1,0 +1,8 @@
+# A tiny experiment that exercises the plumbing (run folder, tracking, status)
+# without any model. Try it: ftbench run configs/experiments/check.yaml --job check
+experiment: check
+jobs:
+  - name: check
+    kind: plumbing-check
+    params:
+      steps: 3

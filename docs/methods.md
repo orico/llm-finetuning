@@ -1,46 +1,44 @@
 # Methods
 
-Every fine-tuning method is **two independent choices**. Any training signal can be combined with any weights method; DPO with LoRA, for example, is normal.
+Every fine-tuning method is **two independent choices**: what the model learns from (the training signal) and which weights change (the weights method). Any signal can be combined with any weights method; DPO with LoRA, for example, is normal. The main experiment compares weights methods using plain supervised training, and compares signals using LoRA.
 
-## What the model learns from (training signal)
+The plain-English explanation of each of the 15 runs is the methods table in the [README](../README.md#the-methods-in-plain-english); this page holds what sits behind it.
 
-| Signal | Learns from | Needs |
+## Share of weights each weights method trains (Gemma 3 270M)
+
+| Weights method | Share trained | Where the number comes from |
 |---|---|---|
-| Supervised fine-tuning | The right answer for each question | Question + right answer |
-| Distillation | Supervised, but the answers come from a bigger "teacher" model | A teacher model |
-| Continued pre-training | Predicting the next word of raw domain text | Raw text, no answers |
-| ORPO | Pairs of right and wrong answers, merged with supervised training in one step | Pairs |
-| KTO | Single answers marked good or bad | Good/bad marks |
-| DPO | Pairs: prefer the right answer over the wrong one | Pairs |
-| GRPO (reinforcement learning) | Several tries per question, scored by an automatic checker | A checker |
+| Full fine-tuning | 100% | Definition |
+| Last 4 of 18 layers | ~8% | Model config: the word table (262,144 words × 640) holds ~62% of the weights, the 18 layers the rest |
+| LoRA, rank 8, all linear layers | measured per run | The library reports it; each run records it |
+| QLoRA through MLX, rank 8, 16 layers | 0.63% (1.688 million of 268.1 million) | Measured: `mlx_lm lora` output in the GPU check |
+| DoRA, IA3, prompt tuning | measured per run | The library reports it; each run records it |
 
-## Which weights change
+## Libraries, and whether each path works on this Mac
 
-| Weights method | What changes | Share of weights trained (Gemma 270M) |
+Checked by `ftbench selftest` on 2026-12-15 (MacBook Air M4, Apple GPU): one training step with the pinned Gemma 3 270M on a 4-message set.
+
+| Path | Library | Works on the Apple GPU | Seconds for the check (incl. loading the model) |
+|---|---|---|---|
+| Supervised, full fine-tuning | TRL `SFTTrainer` | yes | 14 |
+| Supervised + LoRA | TRL + PEFT | yes | 12 |
+| Supervised + DoRA | TRL + PEFT (`use_dora`) | yes | 18 |
+| Supervised + IA3 | TRL + PEFT | yes | 13 |
+| Supervised + prompt tuning (20 virtual words) | TRL + PEFT | yes | 12 |
+| DPO + LoRA | TRL `DPOTrainer` | yes | 15 |
+| ORPO + LoRA | TRL `trl.experimental.orpo` (experimental part, may change between versions) | yes | 22 |
+| KTO + LoRA | TRL `KTOTrainer` | yes | 13 |
+| GRPO + LoRA (2 tries per message, answers written with the model's own `generate`) | TRL `GRPOTrainer` | yes | 6 |
+| QLoRA (4-bit copy made with `mlx_lm convert -q`) | MLX-LM (Apple) | yes | 26–28 |
+| Forgetting check (HellaSwag + PIQA) | lm-evaluation-harness (EleutherAI) | yes | see below |
+
+PEFT's own 4-bit path needs bitsandbytes, which calls NVIDIA-only code, so QLoRA uses MLX.
+
+## Forgetting check
+
+| Fact | Value | How measured |
 |---|---|---|
-| Full fine-tuning | Every weight | 100% |
-| Last layers only | The last 4 of 18 layers | ~8% (the word table holds ~62% of the weights) |
-| LoRA | Small add-on matrices beside the frozen weights | ~1–3% |
-| QLoRA | LoRA on a 4-bit compressed copy of the model (saves memory) | ~1–3% |
-| DoRA | LoRA variant that learns size and direction of the change separately | ~1–3% |
-| IA3 | Tiny scaling vectors | < 0.1% |
-| Prompt tuning | 20 learned "virtual words" in front of every prompt; the model is untouched | < 0.01% |
-
-Shares are estimates from the model's shape; each run records the exact number its library reports.
-
-## No-training baselines
-
-| Baseline | What it is |
-|---|---|
-| Zero-shot | Ask the untrained model, with the 77 intent names in the prompt |
-| 5-example prompt | Same, plus 5 solved examples in the prompt |
-
-## Libraries
-
-| Library | Used for |
-|---|---|
-| TRL (Hugging Face) | Training signals: supervised, DPO, KTO, GRPO; ORPO from its experimental part |
-| PEFT (Hugging Face) | LoRA, DoRA, IA3, prompt tuning |
-| MLX-LM (Apple) | QLoRA (4-bit), since PEFT's 4-bit path needs NVIDIA-only code |
-| lm-evaluation-harness (EleutherAI) | The forgetting check |
-| MLflow | Run tracking and viewing |
+| Quizzes | 500 HellaSwag + 500 PIQA questions, picked at fixed random positions (seed 0) with lm-eval's `samples` option | Choice: see [decision 0005](decisions/0005-forgetting-check-hellaswag-piqa.md) |
+| Time per run | 135 s with batches of 16 | Timed run of 500 + 500 |
+| Untrained Gemma 3 270M | HellaSwag 31.4%, PIQA 67.8% (chance: 25% and 50%) | Same run |
+| Noise band | About ±4 points per quiz | 1.96 × √(p(1−p)/500) |

@@ -45,7 +45,10 @@ git -C ~/Projects/llm-finetuneing worktree add -b <branch> /tmp/worktrees/llm-fi
 | Lint | `uv run ruff check` | pre-commit, CI |
 | Types | `uv run mypy` (strict) | pre-commit, CI |
 | Tests without the Apple GPU | `uv run pytest -m "not gpu"` | pre-push, CI |
-| Tests that need the Apple GPU | `uv run pytest -m gpu` (later: `ftbench selftest`) | This Mac, before merging. GitHub's Mac machines have no usable Apple GPU |
+| Tests that need the Apple GPU | `uv run ftbench selftest` (about 5 minutes) | This Mac, before merging; the pull request records the result. GitHub's Mac machines have no usable Apple GPU |
+| Slow tests (a real MLflow server) | `uv run pytest -m slow` | CI and this Mac |
+
+Heavy commands on this shared Mac run at low priority with capped threads, and only when the whole Mac is under 80% CPU: `top -l 2 -s 1` first, then `OMP_NUM_THREADS=4 taskpolicy -b uv run …`.
 
 Install the hooks once per clone: `pre-commit install --hook-type pre-commit --hook-type pre-push`.
 

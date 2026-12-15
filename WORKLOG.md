@@ -2,6 +2,52 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-14 and 2026-12-15
+
+**Changed** (pull request for issue #2)
+
+| Item | State |
+|---|---|
+| Shared `.venv` stays pointed at the main checkout: `dev-env.sh` sets `UV_NO_SYNC` and `PYTHONPATH`; `sync-deps.sh` installs without touching ftbench; pytest imports its own checkout; hooks never sync | Done |
+| Libraries: torch 2.15.0, transformers 5.27.1, trl 1.20.0, peft 0.22.0, mlx 0.32.5, mlx-lm 0.32.2, mlflow 3.18.1, lm-eval 0.4.13 and helpers | Installed |
+| `settings`, `config` (job specs with content hash), `jobs` (one interface, registry), `runs` (folder, atomic writes, provenance, code check), `tracking` (files, MLflow, fan-out, sync), `runner`, `mlflow_server`, `models` | Built, with tests |
+| Commands `ftbench run`, `ftbench selftest`, `ftbench mlflow up/down/status/sync` | Built |
+| GPU checks of every library path | 11 of 11 pass |
+| README methods table in plain English; methods, experiments, architecture, development pages; decision 0005 | Written |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Installing the libraries into the shared `.venv` | 17 s; `.venv` is 1.7 GB | `time scripts/sync-deps.sh`, `du -sh .venv` |
+| Downloading Gemma 3 270M at the pinned commit | 11 files in 46 s | `time` of `local_files()` |
+| Apple GPU visible to PyTorch and MLX | yes (`mps`, `Device(gpu, 0)`) | Python check |
+| One training step per library path, including model load | 6 s (GRPO) to 22 s (ORPO); MLX QLoRA 26–28 s | `pytest --durations` |
+| Full GPU check (`ftbench selftest`) | 270 s, about one core busy on average | `time` |
+| Forgetting check, 500 HellaSwag + 500 PIQA | 135 s with batches of 16 (50 + 50: 75 s one at a time, 56 s batched; 200 + 200: 83 s) | Timed runs |
+| Untrained Gemma on those quizzes | HellaSwag 31.4%, PIQA 67.8% | Same run |
+| MLX QLoRA share of weights trained | 0.63% (1.688 M of 268.1 M) | `mlx_lm lora` output |
+| Unit and integration tests | 39 pass in about 50 s | `pytest -m "not gpu"` |
+
+**Problems found and fixed**
+
+| Problem | Fix |
+|---|---|
+| A `uv sync` or `uv run` in a worktree repoints the shared `.venv` at the worktree, so runs could quietly use unmerged code | `dev-env.sh` settings; provenance records where the code came from and refuses other checkouts, uncommitted code and code not on `origin/main` unless allowed |
+| uv refuses `UV_NO_INSTALL_PROJECT` together with `UV_NO_SYNC` | Only `UV_NO_SYNC`; `sync-deps.sh` clears it for its own install |
+| A test's `git init` inside the pre-push hook inherited `GIT_DIR` and set `core.bare=true` on the main checkout (2026-12-14 09:25:50) | Set back to `false`; git calls drop `GIT_*` variables; every test runs without them; a test covers it |
+| The GPU test helpers marked every test as a GPU test, so `-m "not gpu"` ran nothing | Each GPU test file marks itself |
+| lm-eval scores one question at a time by default | Batches of 16 |
+
+**Decisions**: 0005 (forgetting check: HellaSwag + PIQA, 500 each). Ori allowed pytest to clean up its own temporary test folders. Heavy work runs only when the whole Mac is under 80% CPU, at low priority, because other agents share the Mac.
+
+**Open**
+
+| Item | Next step |
+|---|---|
+| Run times other than the forgetting check are still estimates | Measured on the first LoRA run (step 6) |
+| README methods table names jobs that `configs/experiments/main.yaml` will define | A test checks the names once that file exists |
+
 ## 2026-12-12
 
 **Changed**

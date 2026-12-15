@@ -59,3 +59,14 @@ def test_run_names_the_jobs_when_the_job_is_unknown(tmp_path: Path) -> None:
 
     assert result.exit_code == 1
     assert "['check']" in result.stdout
+
+
+def test_the_example_experiment_in_the_readme_runs() -> None:
+    example = Path(__file__).resolve().parents[2] / "configs" / "experiments" / "check.yaml"
+
+    result = CliRunner().invoke(
+        app, ["run", str(example), "--job", "check", "--allow-dirty", "--allow-unmerged"]
+    )
+
+    assert result.exit_code == 0, result.stdout
+    assert "| State | done |" in result.stdout
