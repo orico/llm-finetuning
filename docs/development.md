@@ -60,7 +60,7 @@ Install the hooks once per clone: `pre-commit install --hook-type pre-commit --h
 | No copies | A new method is a config entry, not a new copy of training code |
 | No magic numbers | Limits live in `settings.py`; method settings in `configs/` |
 | Errors at the right layer | Raised where they happen; handled by the run worker (run marked failed, traceback saved) or the governor (requeue or report) |
-| Never delete files from code | Outputs are kept; tools only report what takes space. One exception (decision 0009): a run's checkpoints are deleted once it is done, by `runs/cleanup.py` |
+| Never delete files from code | Outputs are kept; tools only report what takes space. One exception (decision 0009): an ended experiment's checkpoints, by `ftbench clean-checkpoints` |
 | Keep all data | Downloads keep every row; selection happens when reading |
 | Tests for changed behaviour | Every pull request adds or updates tests for what it changes |
 

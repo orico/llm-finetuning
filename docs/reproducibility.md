@@ -16,7 +16,7 @@ Each run has a folder, `runs/<experiment>/<run-id>/`, which is the source of tru
 | `stdout.log`, `stderr.log` | Full console output |
 | `predictions.parquet` | Every test answer: prompt, raw text, parsed label, right or wrong |
 | `result.json` | Final scores, times, sizes |
-| `weights/`, `checkpoints/` | Trained weights; every checkpoint while the run may still resume. Once the run is done the checkpoints are deleted (decision 0009) and `removed.jsonl` records it |
+| `weights/`, `checkpoints/` | Trained weights; every checkpoint while the run may still resume. Once the whole experiment has ended, `ftbench clean-checkpoints <experiment>` deletes them (decision 0009) and `removed.jsonl` records it |
 
 Files are written atomically. If MLflow is down the run continues, and `ftbench mlflow sync` uploads it later.
 
