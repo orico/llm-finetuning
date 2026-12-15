@@ -37,9 +37,11 @@ flowchart LR
 | `signals` | Build training data per training signal | `Signal.build(task, spec)` | planned |
 | `weights` | Build the weights-method config (PEFT or MLX) | `WeightsMethod.config(spec)` | planned |
 | `trainers` | Train with checkpoints and resume; TRL and MLX backends | `Trainer.train(...)` | planned |
-| `generation` | Produce answers from a model, trained weights, or Ollama | `Generator.answer(prompts)` | planned |
-| `evaluation` | Scores, noise band, forgetting check | `evaluate(task, answers)` | planned |
-| `pipeline` | Ordered, resumable stages of one run | `run_spec(...)` | planned |
+| `generation` | Greedy answers from the pinned model, optionally with trained weights, batched by length on the Apple GPU | `Generator.answer(chats)`, `HfGenerator` | built (MLX and Ollama later) |
+| `evaluation` | Predictions table, accuracy with its 95% band, macro-F1, unreadable count; forgetting-check scoring | `predictions_table()`, `score()`, `forgetting_check()` | built |
+| `forgetting` | Runs the forgetting check in a fresh process (lm-eval deadlocks in a process that already used the model and tokenizer threads) | `run_in_fresh_process()` | built |
+| `pipeline` | Ordered stages of one run; each finished stage leaves a marker and is skipped on resume | `run_stages(folder, tracker, stages)` | built |
+| `jobs/method` | The main experiment's job: stages answer, forgetting, then scores and result | kind `method` | built (training in step 6) |
 | `worker` | One job's process: polite-stop handler, then the runner's `execute_run` | `python -m ftbench.worker <folder>` | built |
 | `governor` | Queue (SQLite), resource sampling, pure decision rules, process supervisor, control actions, daemon loop, launcher | `Queue`, `decide()`, `Governor.tick()`, `ftbench governor …` | built |
 | `stopping` | The polite stop: SIGTERM sets a flag that jobs check at safe points | `stop_requested()`, `raise_if_stop_requested()` | built |

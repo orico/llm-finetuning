@@ -1,0 +1,11 @@
+# The main experiment: one model (Gemma 3 270M), one task (Banking77), every method.
+# Jobs are added as each method is built; the README methods table names them all.
+experiment: main
+defaults:
+  seed: 0
+  kind: method
+jobs:
+  - name: zero-shot
+    params: {shots: 0, list_labels: true}
+  - name: five-shot
+    params: {shots: 5, list_labels: true}

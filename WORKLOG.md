@@ -2,6 +2,28 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-15 — step 5, answers, scores and the baselines
+
+**Changed** (pull request for issue #5)
+
+| Item | State |
+|---|---|
+| Answer generator, scoring (accuracy with band, macro-F1, unreadable answers), forgetting check, resumable stages, job kind `method`, `configs/experiments/main.yaml` with runs 1–2 | Built, with tests |
+| Real data fetched from main: datasets 39 MB, Ollama teacher `qwen2.5:3b` 1.8 GB (digest `357c53fb659c`) | Done in 2 min 53 s |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| Quick end-to-end run (20 test messages, 10 + 10 quiz questions) | 71 s: answers 10 s, forgetting check 58 s | GPU test |
+| Untrained Gemma, zero-shot, on those 20 messages | Answers "activate_my_card" (the first name in the list) every time | `predictions.parquet` |
+
+**Problems found and fixed**
+
+| Problem | Fix |
+|---|---|
+| The forgetting check hung for 10 minutes at 0% CPU: lm-eval deadlocks in a process that already loaded a model and used the tokenizer's threads (every thread waiting in OpenMP and tokenizer thread pools) | The check runs in its own fresh process |
+
 ## 2026-12-15 — step 4, data and the Banking77 task
 
 **Changed** (pull request for issue #4)

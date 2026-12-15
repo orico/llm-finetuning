@@ -30,6 +30,7 @@ ftbench = "ftbench.cli:app"
 [dependency-groups]
 dev = [
   "mypy>=1.15",
+  "pandas-stubs>=3.1.2.261202",
   "pytest>=8.3",
   "ruff>=0.11",
   "types-psutil>=7",
