@@ -12,6 +12,8 @@
 | Test | 1,000 fixed messages from the official test set; noise band ±3.1 points at 50% accuracy (1.96 × √(0.25 / 1,000)) | Computed |
 | Forgetting check | 500 HellaSwag + 500 PIQA questions via lm-evaluation-harness, fixed positions; 135 s per run | Measured; [decision 0005](decisions/0005-forgetting-check-hellaswag-piqa.md) |
 | Wrong answers for ORPO and KTO | A random wrong intent per message, seeded | Choice |
+| Splits | Balanced over the 77 intents (12–13 training and about 4 check rows each), seed 0, saved once in `data/splits/banking77.json` with a hash per list; a later fetch refuses to overwrite different splits | Made by `ftbench data fetch` |
+| Questions | Baselines list the 77 intents (562 tokens, 693 with 5 examples); trained methods get a short question (39 tokens) | Measured; [decision 0006](decisions/0006-short-prompt-for-trained-models.md) |
 | Settings | Each library's recommended settings per method, seed 0 | Choice |
 
 ### The 15 runs

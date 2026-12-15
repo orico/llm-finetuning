@@ -1,6 +1,6 @@
 """Jobs: the one interface for anything the governor runs. Importing this registers every kind."""
 
-from ftbench.jobs import plumbing_check
+from ftbench.jobs import data_fetch, plumbing_check
 from ftbench.jobs.base import Job, JobContext, JobParams, ResourceClass
 from ftbench.jobs.registry import UnknownJobKindError, build_job, job_kinds, register
 
@@ -11,6 +11,7 @@ __all__ = [
     "ResourceClass",
     "UnknownJobKindError",
     "build_job",
+    "data_fetch",
     "job_kinds",
     "plumbing_check",
     "register",

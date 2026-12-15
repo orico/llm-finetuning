@@ -18,8 +18,8 @@ The main experiment has 15 runs: 2 baselines without training, 7 ways of choosin
 | Repository, tooling, CI, docs | done |
 | Run folders, tracking (MLflow), settings, jobs interface, GPU checks of every library | done |
 | Governor (background run supervisor) | done |
-| Data, task, scoring | next |
-| The 15 runs | planned |
+| Data, task, scoring | done |
+| The 15 runs | next: baselines (runs 1–2) |
 
 Progress and decisions are logged in [WORKLOG.md](WORKLOG.md); work items are GitHub issues under the "Main experiment" milestone.
 
@@ -69,7 +69,7 @@ The Hugging Face account behind the token must have accepted the Gemma terms on 
 | `ftbench selftest` | Run the checks CI skips: one training step of every library path on the Apple GPU, MLX QLoRA, the forgetting check, and slow tests such as a real MLflow server | `ftbench selftest` | available |
 | `ftbench mlflow up` / `down` / `status` | Start, stop or inspect the local MLflow run viewer at http://127.0.0.1:5050 | `ftbench mlflow up` | available |
 | `ftbench mlflow sync` | Send every finished run MLflow is missing (for example, runs made while it was down) | `ftbench mlflow sync` | available |
-| `ftbench data fetch` | Download all datasets used, save splits | `ftbench data fetch` | planned |
+| `ftbench data fetch` | Download every dataset and model in full at pinned versions (Banking77, HellaSwag, PIQA, Gemma, the Ollama teacher), make the Banking77 splits once, record file hashes and token counts | `ftbench data fetch` | available |
 | `ftbench submit <experiment.yaml>` | Queue an experiment's jobs for the governor (`--job` to pick some); returns at once | `ftbench submit configs/experiments/check.yaml` | available |
 | `ftbench governor start/stop/status/pause/resume` | Control the governor, the background program that starts jobs within the Mac's limits (whole-Mac CPU under 80%, memory, disk) | `ftbench governor start` | available |
 | `ftbench status`, `logs`, `freeze`, `thaw`, `cancel` | Watch and control jobs by their number in `ftbench status` (or `all`) | `ftbench logs 3 --follow` | available |
