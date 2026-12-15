@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from ftbench.config import JobSpec
-from ftbench.runner import CodePolicy, run_job
+from ftbench.runner import CodePolicy, resolve, run_job
 from ftbench.runs import atomic
 from ftbench.runs.provenance import CodeCheckError
 from ftbench.settings import Settings
@@ -31,7 +31,7 @@ def test_a_run_writes_a_complete_folder_with_mlflow_down(settings: Settings) -> 
     assert folder.read_spec()["kind"] == "plumbing-check"
     provenance = atomic.read_json(folder.provenance_file)
     assert provenance["code"]["allowed"] == {"dirty": True, "unmerged": True}
-    assert provenance["spec_hash"] == _spec(steps=2).spec_hash()
+    assert provenance["spec_hash"] == resolve(_spec(steps=2)).spec_hash()
     assert len(atomic.read_jsonl(folder.metrics_file)) == 2
     assert atomic.read_json(folder.result_file) == {"steps": 2}
     assert [e["state"] for e in atomic.read_jsonl(folder.events_file)] == ["running", "done"]
@@ -87,3 +87,12 @@ def test_a_failure_after_a_stop_request_is_recorded_as_stopped(
 
     (folder_path,) = (settings.runs_dir / "test").iterdir()
     assert atomic.read_json(folder_path / "status.json")["state"] == "stopped"
+
+
+def test_the_saved_spec_has_every_setting_with_defaults_filled_in(settings: Settings) -> None:
+    folder = run_job(_spec(steps=2), settings, ALLOW_WORKTREE_CODE)
+
+    saved = folder.read_spec()["params"]
+    assert saved["steps"] == 2
+    assert saved["seconds_per_step"] == 0.0
+    assert saved["resource_class"] == "cpu"
