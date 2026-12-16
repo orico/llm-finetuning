@@ -153,7 +153,7 @@ def chart(rows: list[Row], path: Path, task_name: str) -> None:
         color="#4C72B0",
     )
     left.set_xlabel(f"{task_name} accuracy, % (black lines: 95% band)")
-    left.set_title("The task: sorting bank messages")
+    left.set_title(f"The task: {task_name}")
     left.set_yticks(list(positions), names)
     left.invert_yaxis()
     _forgetting_panel(right, rows, positions)
