@@ -143,3 +143,8 @@ class RunFolder:
             return None
         status: dict[str, Any] = atomic.read_json(self.status_file)
         return status
+
+
+def weight_file_bytes(folder: Path) -> int:
+    """Size of the weight files only (*.safetensors), not the tokenizer saved beside them."""
+    return sum(f.stat().st_size for f in folder.rglob("*.safetensors"))
