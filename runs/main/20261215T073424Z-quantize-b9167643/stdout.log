@@ -1,0 +1,6 @@
+[INFO] Loading
+[INFO] Using dtype: bfloat16
+[INFO] Quantizing
+[INFO] Quantized model with 4.502 bits per weight.
+🏃 View run 20261215T073424Z-quantize-b9167643 at: http://127.0.0.1:5050/#/experiments/2/runs/997802c009bd45119474410613d30a7a
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2

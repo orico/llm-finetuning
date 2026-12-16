@@ -16,9 +16,9 @@ htmlcov/
 build/
 dist/
 
-# Data, models, run outputs and services (backed up with DVC, not git)
+# Data, models and services (not in git). Run results in runs/ are in git: once an
+# experiment has ended, `ftbench clean-models` removes their model files (17 MB left).
 /data/
-/runs/
 /store/
 /mlruns/
 *.safetensors

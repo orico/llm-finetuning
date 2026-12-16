@@ -1,0 +1,5 @@
+{
+  "reason": "cancelled while queued (job 38, 2026-12-16, skipped at Ori's request after 20 memory stops); recorded afterwards because cancel did not yet update the run folder (fixed in #34)",
+  "state": "cancelled",
+  "time": "2026-12-16T02:41:35.334221+00:00"
+}

@@ -1,0 +1,12 @@
+{"state": "running", "time": "2026-12-15T05:52:12.178065+00:00"}
+{"error": "ForgettingCheckError('forgetting check failed; see /Users/ori/Projects/llm-finetuneing/runs/main/20261215T055209Z-five-shot-4c6f2f4f/forgetting.log')", "state": "stopped", "time": "2026-12-15T05:58:27.922476+00:00"}
+{"state": "running", "time": "2026-12-15T05:58:33.589277+00:00"}
+{"error": "ForgettingCheckError('forgetting check failed; see /Users/ori/Projects/llm-finetuneing/runs/main/20261215T055209Z-five-shot-4c6f2f4f/forgetting.log')", "state": "stopped", "time": "2026-12-15T05:59:16.745276+00:00"}
+{"state": "running", "time": "2026-12-15T05:59:30.220559+00:00"}
+{"error": "ForgettingCheckError('forgetting check failed; see /Users/ori/Projects/llm-finetuneing/runs/main/20261215T055209Z-five-shot-4c6f2f4f/forgetting.log')", "state": "stopped", "time": "2026-12-15T06:02:30.292069+00:00"}
+{"state": "running", "time": "2026-12-15T06:15:16.533126+00:00"}
+{"error": "ForgettingCheckError('forgetting check failed; see /Users/ori/Projects/llm-finetuneing/runs/main/20261215T055209Z-five-shot-4c6f2f4f/forgetting.log')", "state": "stopped", "time": "2026-12-15T06:16:10.063597+00:00"}
+{"state": "running", "time": "2026-12-15T06:17:21.337584+00:00"}
+{"error": "ForgettingCheckError('forgetting check failed; see /Users/ori/Projects/llm-finetuneing/runs/main/20261215T055209Z-five-shot-4c6f2f4f/forgetting.log')", "state": "stopped", "time": "2026-12-15T06:17:59.311839+00:00"}
+{"state": "running", "time": "2026-12-15T07:02:44.177859+00:00"}
+{"state": "done", "time": "2026-12-15T07:04:55.287596+00:00"}

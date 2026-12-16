@@ -1,0 +1,15 @@
+depends_on: []
+experiment: main
+kind: method
+name: five-shot
+params:
+  eval_batch_size: 16
+  forgetting_batch_size: 2
+  forgetting_questions: 500
+  list_labels: true
+  max_new_tokens: 24
+  model: gemma270m
+  shots: 5
+  test_limit: null
+  training: null
+seed: 0

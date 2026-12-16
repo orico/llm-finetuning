@@ -1,0 +1,37 @@
+{'loss': '3.708', 'grad_norm': '12.02', 'learning_rate': '0.0001992', 'entropy': '1.395', 'mean_token_accuracy': '0.4128', 'num_tokens': '4107', 'epoch': '0.08'}
+{'loss': '1.495', 'grad_norm': '7.52', 'learning_rate': '0.0001909', 'entropy': '1.585', 'mean_token_accuracy': '0.7084', 'num_tokens': '8199', 'epoch': '0.16'}
+{'loss': '1.272', 'grad_norm': '7.241', 'learning_rate': '0.0001826', 'entropy': '1.108', 'mean_token_accuracy': '0.729', 'num_tokens': '1.23e+04', 'epoch': '0.24'}
+{'train_runtime': '42.92', 'train_samples_per_second': '5.592', 'train_steps_per_second': '0.699', 'train_loss': '2.158', 'epoch': '0.24'}
+🏃 View run 20261215T060242Z-lora-a04821db at: http://127.0.0.1:5050/#/experiments/2/runs/7b90e6cc280b4dacbaed6caf67d07caa
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '1.106', 'grad_norm': '6.123', 'learning_rate': '0.0001744', 'entropy': '1.143', 'mean_token_accuracy': '0.7781', 'num_tokens': '4153', 'epoch': '0.32'}
+{'loss': '0.8436', 'grad_norm': '6.258', 'learning_rate': '0.0001661', 'entropy': '0.8599', 'mean_token_accuracy': '0.807', 'num_tokens': '8237', 'epoch': '0.4'}
+{'loss': '0.819', 'grad_norm': '5.989', 'learning_rate': '0.0001579', 'entropy': '0.7374', 'mean_token_accuracy': '0.8076', 'num_tokens': '1.227e+04', 'epoch': '0.48'}
+{'eval_loss': '0.6682', 'eval_runtime': '16.31', 'eval_samples_per_second': '18.39', 'eval_steps_per_second': '2.329', 'eval_entropy': '0.6943', 'eval_mean_token_accuracy': '0.8474', 'eval_num_tokens': '1.309e+04', 'epoch': '0.496'}
+{'loss': '0.7142', 'grad_norm': '6.591', 'learning_rate': '0.0001496', 'entropy': '0.7261', 'mean_token_accuracy': '0.8457', 'num_tokens': '1.643e+04', 'epoch': '0.56'}
+{'loss': '0.5906', 'grad_norm': '7.516', 'learning_rate': '0.0001413', 'entropy': '0.6856', 'mean_token_accuracy': '0.8487', 'num_tokens': '2.06e+04', 'epoch': '0.64'}
+{'loss': '0.5382', 'grad_norm': '6.556', 'learning_rate': '0.0001331', 'entropy': '0.4405', 'mean_token_accuracy': '0.8744', 'num_tokens': '2.484e+04', 'epoch': '0.72'}
+{'loss': '0.4224', 'grad_norm': '4.972', 'learning_rate': '0.0001248', 'entropy': '0.4839', 'mean_token_accuracy': '0.8978', 'num_tokens': '2.886e+04', 'epoch': '0.8'}
+{'loss': '0.3737', 'grad_norm': '4.042', 'learning_rate': '0.0001165', 'entropy': '0.4267', 'mean_token_accuracy': '0.9018', 'num_tokens': '3.293e+04', 'epoch': '0.88'}
+{'loss': '0.3785', 'grad_norm': '4.383', 'learning_rate': '0.0001083', 'entropy': '0.3833', 'mean_token_accuracy': '0.9167', 'num_tokens': '3.699e+04', 'epoch': '0.96'}
+{'eval_loss': '0.3012', 'eval_runtime': '24.32', 'eval_samples_per_second': '12.33', 'eval_steps_per_second': '1.562', 'eval_entropy': '0.2784', 'eval_mean_token_accuracy': '0.9181', 'eval_num_tokens': '3.854e+04', 'epoch': '0.992'}
+{'loss': '0.2721', 'grad_norm': '4.382', 'learning_rate': '0.0001', 'entropy': '0.277', 'mean_token_accuracy': '0.9227', 'num_tokens': '4.102e+04', 'epoch': '1.04'}
+{'loss': '0.2123', 'grad_norm': '5.891', 'learning_rate': '9.174e-05', 'entropy': '0.2134', 'mean_token_accuracy': '0.9417', 'num_tokens': '4.534e+04', 'epoch': '1.12'}
+{'train_runtime': '237.8', 'train_samples_per_second': '3.835', 'train_steps_per_second': '0.479', 'train_loss': '0.5584', 'entropy': '0.1962', 'mean_token_accuracy': '0.9312', 'num_tokens': '4.696e+04', 'epoch': '1.152'}
+{'loss': '0.154', 'grad_norm': '4.702', 'learning_rate': '8.347e-05', 'entropy': '0.2021', 'mean_token_accuracy': '0.9583', 'num_tokens': '2563', 'epoch': '1.2'}
+{'loss': '0.2272', 'grad_norm': '4.119', 'learning_rate': '7.521e-05', 'entropy': '0.1901', 'mean_token_accuracy': '0.937', 'num_tokens': '6600', 'epoch': '1.28'}
+{'loss': '0.2009', 'grad_norm': '4.466', 'learning_rate': '6.694e-05', 'entropy': '0.2086', 'mean_token_accuracy': '0.9462', 'num_tokens': '1.048e+04', 'epoch': '1.36'}
+{'loss': '0.09443', 'grad_norm': '1.637', 'learning_rate': '5.868e-05', 'entropy': '0.1259', 'mean_token_accuracy': '0.9735', 'num_tokens': '1.453e+04', 'epoch': '1.44'}
+{'eval_loss': '0.2477', 'eval_runtime': '14.31', 'eval_samples_per_second': '20.96', 'eval_steps_per_second': '2.655', 'eval_entropy': '0.1404', 'eval_mean_token_accuracy': '0.9337', 'eval_num_tokens': '1.692e+04', 'epoch': '1.488'}
+{'loss': '0.1614', 'grad_norm': '3.7', 'learning_rate': '5.041e-05', 'entropy': '0.1285', 'mean_token_accuracy': '0.962', 'num_tokens': '1.858e+04', 'epoch': '1.52'}
+{'loss': '0.1552', 'grad_norm': '6.638', 'learning_rate': '4.215e-05', 'entropy': '0.1193', 'mean_token_accuracy': '0.9595', 'num_tokens': '2.275e+04', 'epoch': '1.6'}
+{'loss': '0.09528', 'grad_norm': '3.079', 'learning_rate': '3.388e-05', 'entropy': '0.1269', 'mean_token_accuracy': '0.9753', 'num_tokens': '2.675e+04', 'epoch': '1.68'}
+{'loss': '0.12', 'grad_norm': '1.857', 'learning_rate': '2.562e-05', 'entropy': '0.123', 'mean_token_accuracy': '0.9604', 'num_tokens': '3.088e+04', 'epoch': '1.76'}
+{'loss': '0.1835', 'grad_norm': '5.551', 'learning_rate': '1.736e-05', 'entropy': '0.1331', 'mean_token_accuracy': '0.9448', 'num_tokens': '3.501e+04', 'epoch': '1.84'}
+{'loss': '0.0891', 'grad_norm': '3.78', 'learning_rate': '9.091e-06', 'entropy': '0.1179', 'mean_token_accuracy': '0.9718', 'num_tokens': '3.917e+04', 'epoch': '1.92'}
+{'eval_loss': '0.1912', 'eval_runtime': '14.86', 'eval_samples_per_second': '20.19', 'eval_steps_per_second': '2.557', 'eval_entropy': '0.1336', 'eval_mean_token_accuracy': '0.9502', 'eval_num_tokens': '4.245e+04', 'epoch': '1.984'}
+{'loss': '0.1238', 'grad_norm': '2.279', 'learning_rate': '8.264e-07', 'entropy': '0.1083', 'mean_token_accuracy': '0.9717', 'num_tokens': '4.326e+04', 'epoch': '2'}
+{'eval_loss': '0.1909', 'eval_runtime': '14.71', 'eval_samples_per_second': '20.39', 'eval_steps_per_second': '2.583', 'eval_entropy': '0.1336', 'eval_mean_token_accuracy': '0.9501', 'eval_num_tokens': '4.326e+04', 'epoch': '2'}
+{'train_runtime': '159.2', 'train_samples_per_second': '5.325', 'train_steps_per_second': '0.666', 'train_loss': '0.1456', 'epoch': '2'}
+🏃 View run 20261215T060242Z-lora-a04821db at: http://127.0.0.1:5050/#/experiments/2/runs/7b90e6cc280b4dacbaed6caf67d07caa
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2

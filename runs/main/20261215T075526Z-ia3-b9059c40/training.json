@@ -1,0 +1,10 @@
+{
+  "best_check_loss": 0.9747892022132874,
+  "best_checkpoint": "/Users/ori/Projects/llm-finetuneing/runs/main/20261215T075526Z-ia3-b9059c40/checkpoints/checkpoint-250",
+  "learning_rate": 0.003,
+  "steps": 250,
+  "total_parameters": 268144256,
+  "trainable_parameters": 46080,
+  "trainable_share": 0.000171847798223953,
+  "weights_bytes": 33589356
+}

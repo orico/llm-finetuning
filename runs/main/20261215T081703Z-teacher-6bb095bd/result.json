@@ -1,0 +1,36 @@
+{
+  "agreement_with_official_labels": {
+    "accuracy": 0.474,
+    "accuracy_band": 0.030948393793539593,
+    "macro_f1": 0.4647095577504299,
+    "n": 1000.0,
+    "unreadable": 61.0
+  },
+  "seconds": {
+    "label": 241.27294204197824
+  },
+  "teacher": {
+    "capabilities": [
+      "completion",
+      "tools"
+    ],
+    "details": {
+      "context_length": 32768,
+      "embedding_length": 2048,
+      "families": [
+        "qwen2"
+      ],
+      "family": "qwen2",
+      "format": "gguf",
+      "parameter_size": "3.1B",
+      "parent_model": "",
+      "quantization_level": "Q4_K_M",
+      "runner": "ggml"
+    },
+    "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "model": "qwen2.5:3b",
+    "modified_at": "2026-12-15T06:47:07.43264998+02:00",
+    "name": "qwen2.5:3b",
+    "size": 1929912432
+  }
+}

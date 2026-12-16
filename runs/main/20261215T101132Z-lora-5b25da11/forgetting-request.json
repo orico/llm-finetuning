@@ -1,0 +1,7 @@
+{
+  "adapter_dir": "/Users/ori/Projects/llm-finetuneing/runs/main/20261215T101132Z-lora-5b25da11/weights",
+  "batch_size": 2,
+  "model_dir": "/Users/ori/.cache/huggingface/hub/models--google--gemma-3-270m-it/snapshots/ac82b4e820549b854eebf28ce6dedaf9fdfa17b3",
+  "questions": 500,
+  "seed": 0
+}

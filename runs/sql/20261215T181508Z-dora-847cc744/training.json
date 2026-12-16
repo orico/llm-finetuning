@@ -1,0 +1,10 @@
+{
+  "best_check_loss": 0.13701629638671875,
+  "best_checkpoint": "/Users/ori/Projects/llm-finetuneing/runs/sql/20261215T181508Z-dora-847cc744/checkpoints/checkpoint-250",
+  "learning_rate": 0.0002,
+  "steps": 250,
+  "total_parameters": 272019584,
+  "trainable_parameters": 3921408,
+  "trainable_share": 0.014415903231437925,
+  "weights_bytes": 15735776
+}

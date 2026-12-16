@@ -1,0 +1,17 @@
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 2222.20it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights:   0%|          | 1/236 [00:00<01:18,  3.01it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 703.03it/s]
+Traceback (most recent call last):
+  File "/Users/ori/Projects/llm-finetuneing/src/ftbench/worker.py", line 24, in main
+    execute_run(RunFolder(Path(folder_path)), get_settings())
+  File "/Users/ori/Projects/llm-finetuneing/src/ftbench/runner.py", line 84, in execute_run
+    job.execute(JobContext(folder=folder, tracker=tracker, settings=settings))
+  File "/Users/ori/Projects/llm-finetuneing/src/ftbench/jobs/method.py", line 95, in execute
+    seconds = run_stages(
+              ^^^^^^^^^^^
+  File "/Users/ori/Projects/llm-finetuneing/src/ftbench/pipeline.py", line 31, in run_stages
+    stage.run()
+  File "/Users/ori/Projects/llm-finetuneing/src/ftbench/jobs/method.py", line 84, in check_forgetting
+    run_in_fresh_process(
+  File "/Users/ori/Projects/llm-finetuneing/src/ftbench/forgetting.py", line 39, in run_in_fresh_process
+    raise ForgettingCheckError(f"forgetting check failed; see {folder / 'forgetting.log'}")
+ftbench.forgetting.ForgettingCheckError: forgetting check failed; see /Users/ori/Projects/llm-finetuneing/runs/main/20261215T051317Z-five-shot-6fe8f85a/forgetting.log

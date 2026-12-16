@@ -1,0 +1,6 @@
+{
+  "error": "ForgettingCheckError('forgetting check failed; see /Users/ori/Projects/llm-finetuneing/runs/main/20261215T051024Z-zero-shot-8d2cdb67/forgetting.log')",
+  "state": "failed",
+  "time": "2026-12-15T05:13:15.152393+00:00",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/ori/Projects/llm-finetuneing/src/ftbench/runner.py\", line 84, in execute_run\n    job.execute(JobContext(folder=folder, tracker=tracker, settings=settings))\n  File \"/Users/ori/Projects/llm-finetuneing/src/ftbench/jobs/method.py\", line 95, in execute\n    seconds = run_stages(\n              ^^^^^^^^^^^\n  File \"/Users/ori/Projects/llm-finetuneing/src/ftbench/pipeline.py\", line 31, in run_stages\n    stage.run()\n  File \"/Users/ori/Projects/llm-finetuneing/src/ftbench/jobs/method.py\", line 84, in check_forgetting\n    run_in_fresh_process(\n  File \"/Users/ori/Projects/llm-finetuneing/src/ftbench/forgetting.py\", line 39, in run_in_fresh_process\n    raise ForgettingCheckError(f\"forgetting check failed; see {folder / 'forgetting.log'}\")\nftbench.forgetting.ForgettingCheckError: forgetting check failed; see /Users/ori/Projects/llm-finetuneing/runs/main/20261215T051024Z-zero-shot-8d2cdb67/forgetting.log\n"
+}

@@ -1,0 +1,7 @@
+{
+  "adapter_dir": null,
+  "batch_size": 2,
+  "model_dir": "/Users/ori/Projects/llm-finetuneing/runs/main/20261215T094741Z-dpo-a072fc1e/weights",
+  "questions": 500,
+  "seed": 0
+}

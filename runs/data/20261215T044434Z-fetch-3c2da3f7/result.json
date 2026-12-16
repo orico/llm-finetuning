@@ -1,0 +1,176 @@
+{
+  "datasets": {
+    "banking77": {
+      "files": {
+        ".gitattributes": {
+          "bytes": 1566,
+          "sha256": "c16b7ce3cc1b9e89f2da9d83012ae183208eaf99ae6c2b138c91ef551fe15861"
+        },
+        "README.md": {
+          "bytes": 13049,
+          "sha256": "f3786a5327fd6533c7c0ff3ff654e20ee3d1261d2fa41667381f59a2e42364e1"
+        },
+        "data/test-00000-of-00001.parquet": {
+          "bytes": 92409,
+          "sha256": "1f40f777c33f0edfa6c530ff84fe2878db6490838c12d22d036f626948905341"
+        },
+        "data/train-00000-of-00001.parquet": {
+          "bytes": 293553,
+          "sha256": "8dc89b87a188509c42cce5a086e8f7c1ff4a225bdd9ae3f23e6cdfa5806e363a"
+        }
+      },
+      "folder": "/Users/ori/Projects/llm-finetuneing/data/raw/banking77/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6",
+      "repo_id": "PolyAI/banking77",
+      "revision": "1846984189f2bc0ac51c6fc3a600fa9e1714e0c6"
+    },
+    "hellaswag": {
+      "files": {
+        ".gitattributes": {
+          "bytes": 1174,
+          "sha256": "40e650854e43f5d4a0efaa68f487161e1226e22bc5480bd0effa0a8dadb5b848"
+        },
+        "README.md": {
+          "bytes": 7019,
+          "sha256": "cfe6e26e7e936a447a12f7eee50f2bffb0355c3b97459496d8c7296f65c5b353"
+        },
+        "data/test-00000-of-00001.parquet": {
+          "bytes": 6112397,
+          "sha256": "e572fd5579bd1768b1985f47234f8bbe29247aca200a778b635bffc637714a41"
+        },
+        "data/train-00000-of-00001.parquet": {
+          "bytes": 24365524,
+          "sha256": "cacb12587faa63d7f723a72d61d12bfa94b140446f5a6a0a2e1c6906ab88bf02"
+        },
+        "data/validation-00000-of-00001.parquet": {
+          "bytes": 6315951,
+          "sha256": "899813071e1e95efafec90f856e1987d2150fa4d020fc005df6962c259f660cd"
+        }
+      },
+      "folder": "/Users/ori/Projects/llm-finetuneing/data/raw/hellaswag/218ec52e09a7e7462a5400043bb9a69a41d06b76",
+      "repo_id": "Rowan/hellaswag",
+      "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76"
+    },
+    "piqa": {
+      "files": {
+        ".gitattributes": {
+          "bytes": 2461,
+          "sha256": "e7a120ab07b1bc5b486be249e9fc6c83d59448d0093e1dfebe95d1566d9cafc0"
+        },
+        "piqa_test.parquet": {
+          "bytes": 496219,
+          "sha256": "037e4175b967f4082e45a5ccf5c9d31ca3fd73030804aa7d4db0f7ca1fcd9b34"
+        },
+        "piqa_train.parquet": {
+          "bytes": 2638413,
+          "sha256": "3114602b31fa724309a6c493cc86368c4eab7ab6e79e285056fd5ce3b60ddf02"
+        },
+        "piqa_validation.parquet": {
+          "bytes": 299694,
+          "sha256": "2b17ee1215b1ceb2ddabf4c90a05c5a8b833bef9d207960f57d111c43a2080f3"
+        }
+      },
+      "folder": "/Users/ori/Projects/llm-finetuneing/data/raw/piqa/142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+      "repo_id": "baber/piqa",
+      "revision": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1"
+    }
+  },
+  "model": {
+    "files": {
+      ".gitattributes": {
+        "bytes": 1570,
+        "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930"
+      },
+      "README.md": {
+        "bytes": 28308,
+        "sha256": "9568b09f2a80d09746687bc077aefe9a070948c68d5f1af07007b2da9a70a065"
+      },
+      "added_tokens.json": {
+        "bytes": 35,
+        "sha256": "50b2f405ba56a26d4913fd772089992252d7f942123cc0a034d96424221ba946"
+      },
+      "chat_template.jinja": {
+        "bytes": 1532,
+        "sha256": "7de1c58e208eda46e9c7f86397df37ec49883aeece39fb961e0a6b24088dd3c4"
+      },
+      "config.json": {
+        "bytes": 1352,
+        "sha256": "8983343e5bfbf8e336d222a522a1d781443491e9de2d081b8856f8fd26ab6046"
+      },
+      "generation_config.json": {
+        "bytes": 173,
+        "sha256": "f3d7bb125d6b8751b8fc57c7155c10d6716ebe5a64900a27f56ca236c1c0c241"
+      },
+      "model.safetensors": {
+        "bytes": 536223056,
+        "sha256": "700b710a9a99c295ed546647aa81cacf9f81f4c573ea2be613a0e2517a44afab"
+      },
+      "special_tokens_map.json": {
+        "bytes": 662,
+        "sha256": "2f7b0adf4fb469770bb1490e3e35df87b1dc578246c5e7e6fc76ecf33213a397"
+      },
+      "tokenizer.json": {
+        "bytes": 33384570,
+        "sha256": "7d4046bf0505a327dd5a0abbb427ecd4fc82f99c2ceaa170bc61ecde12809b0c"
+      },
+      "tokenizer.model": {
+        "bytes": 4689074,
+        "sha256": "1299c11d7cf632ef3b4e11937501358ada021bbdf7c47638d13c0ee982f2e79c"
+      },
+      "tokenizer_config.json": {
+        "bytes": 1155375,
+        "sha256": "94b03056ec5831e9021c3e3fe9db682778c4f2d081c4188f1fcb8b90541cf1cf"
+      }
+    },
+    "name": "gemma270m"
+  },
+  "ollama": {
+    "qwen2.5:3b": {
+      "capabilities": [
+        "completion",
+        "tools"
+      ],
+      "details": {
+        "context_length": 32768,
+        "embedding_length": 2048,
+        "families": [
+          "qwen2"
+        ],
+        "family": "qwen2",
+        "format": "gguf",
+        "parameter_size": "3.1B",
+        "parent_model": "",
+        "quantization_level": "Q4_K_M",
+        "runner": "ggml"
+      },
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "model": "qwen2.5:3b",
+      "modified_at": "2026-12-15T06:47:07.43264998+02:00",
+      "name": "qwen2.5:3b",
+      "size": 1929912432
+    }
+  },
+  "splits": {
+    "seed": 0,
+    "sha256": {
+      "check": "32ecef0c596e1e6f3515a7221c1e7bb73ad80c2dde259466f7033f16e958cfc7",
+      "spare": "fcad115a9b29304ae7a13a39d98b48f787da2f3409af4971dd0f2b0bf27643cf",
+      "test": "fa12c5d29adc812e5449369254a2164170153cb06c6b69bf239ef5f32c8166f6",
+      "train": "5bc52e90b16f326ef572ce14743cdb96a54766bf21e271ce197d139f322aed5b"
+    },
+    "sizes": {
+      "check": 300,
+      "spare": 8703,
+      "test": 1000,
+      "train": 1000
+    }
+  },
+  "tokens": {
+    "five_shot_prompt": 693,
+    "label_max": 17,
+    "label_mean": 6.884,
+    "message_max": 97,
+    "message_mean": 14.385,
+    "short_prompt": 39,
+    "zero_shot_prompt": 562
+  }
+}

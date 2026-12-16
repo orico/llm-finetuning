@@ -1,0 +1,11 @@
+depends_on: []
+experiment: sql
+kind: teacher-labels
+name: teacher
+params:
+  max_new_tokens: null
+  request_timeout_s: 120.0
+  task: sql
+  teacher: qwen2.5:3b
+  train_limit: null
+seed: 0

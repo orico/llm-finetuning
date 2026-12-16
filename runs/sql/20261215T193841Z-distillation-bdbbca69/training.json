@@ -1,0 +1,12 @@
+{
+  "best_check_loss": 0.4919004738330841,
+  "best_checkpoint": "/Users/ori/Projects/llm-finetuneing/runs/sql/20261215T193841Z-distillation-bdbbca69/checkpoints/checkpoint-62",
+  "learning_rate": 0.0002,
+  "steps": 250,
+  "teacher_labelled_messages": 996,
+  "teacher_unreadable": 4,
+  "total_parameters": 271895168,
+  "trainable_parameters": 3796992,
+  "trainable_share": 0.013964911653008854,
+  "weights_bytes": 15220968
+}

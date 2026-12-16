@@ -1,0 +1,36 @@
+{
+  "forgetting": {
+    "hellaswag": {
+      "accuracy": 0.32,
+      "band": 0.04088843748543101,
+      "n": 500
+    },
+    "piqa": {
+      "accuracy": 0.688,
+      "band": 0.04061089729616917,
+      "n": 500
+    }
+  },
+  "scores": {
+    "accuracy": 0.684,
+    "accuracy_band": 0.028815599775121804,
+    "macro_f1": 0.6919637684667337,
+    "n": 1000.0,
+    "unreadable": 48.0
+  },
+  "seconds": {
+    "answer": 85.874244000006,
+    "forgetting": 222.88807216699934,
+    "train": 325.19622791704023
+  },
+  "training": {
+    "best_check_loss": null,
+    "best_checkpoint": null,
+    "learning_rate": 1e-05,
+    "steps": 150,
+    "total_parameters": 271895168,
+    "trainable_parameters": 3796992,
+    "trainable_share": 0.013964911653008854,
+    "weights_bytes": 1072419256
+  }
+}

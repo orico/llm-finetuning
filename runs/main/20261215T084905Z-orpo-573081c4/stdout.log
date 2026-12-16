@@ -1,0 +1,186 @@
+{'train_runtime': '3.064', 'train_samples_per_second': '2.611', 'train_steps_per_second': '0.326', 'train_loss': '7.828', 'epoch': '0.008'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '4.357', 'train_samples_per_second': '3.672', 'train_steps_per_second': '0.459', 'train_loss': '7.533', 'epoch': '0.024'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '6.298', 'train_samples_per_second': '3.811', 'train_steps_per_second': '0.476', 'train_loss': '6.096', 'epoch': '0.048'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '3.695', 'grad_norm': '9.472', 'learning_rate': '0.0001992', 'rewards/chosen': '-0.3641', 'rewards/rejected': '-0.4688', 'rewards/accuracies': '0.8438', 'rewards/margins': '0.1047', 'logps/rejected': '-4.688', 'logps/chosen': '-3.641', 'logits/rejected': '-5.464', 'logits/chosen': '-5.503', 'nll_loss': '3.655', 'log_odds_ratio': '-0.4021', 'log_odds_chosen': '1.071', 'epoch': '0.08'}
+{'train_runtime': '13.06', 'train_samples_per_second': '3.064', 'train_steps_per_second': '0.383', 'train_loss': '3.526', 'epoch': '0.088'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '8.084', 'train_samples_per_second': '4.948', 'train_steps_per_second': '0.619', 'train_loss': '1.955', 'epoch': '0.128'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '1.35', 'grad_norm': '2.804', 'learning_rate': '0.0001909', 'rewards/chosen': '-0.1308', 'rewards/rejected': '-0.3034', 'rewards/accuracies': '0.9688', 'rewards/margins': '0.1726', 'logps/rejected': '-3.034', 'logps/chosen': '-1.308', 'logits/rejected': '-3.415', 'logits/chosen': '-3.639', 'nll_loss': '1.331', 'log_odds_ratio': '-0.191', 'log_odds_chosen': '2.116', 'epoch': '0.16'}
+{'train_runtime': '6.789', 'train_samples_per_second': '4.713', 'train_steps_per_second': '0.589', 'train_loss': '1.35', 'epoch': '0.16'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '12.37', 'train_samples_per_second': '3.882', 'train_steps_per_second': '0.485', 'train_loss': '1.444', 'epoch': '0.208'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '1.271', 'grad_norm': '2.49', 'learning_rate': '0.0001826', 'rewards/chosen': '-0.1129', 'rewards/rejected': '-0.272', 'rewards/accuracies': '0.9688', 'rewards/margins': '0.1591', 'logps/rejected': '-2.72', 'logps/chosen': '-1.129', 'logits/rejected': '-2.214', 'logits/chosen': '-2.161', 'nll_loss': '1.253', 'log_odds_ratio': '-0.1837', 'log_odds_chosen': '2.081', 'epoch': '0.24'}
+{'train_runtime': '12.26', 'train_samples_per_second': '4.568', 'train_steps_per_second': '0.571', 'train_loss': '1.296', 'epoch': '0.264'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '10.23', 'train_samples_per_second': '3.127', 'train_steps_per_second': '0.391', 'train_loss': '1.277', 'epoch': '0.296'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '1.216', 'grad_norm': '2.343', 'learning_rate': '0.0001744', 'rewards/chosen': '-0.1164', 'rewards/rejected': '-0.2355', 'rewards/accuracies': '0.9167', 'rewards/margins': '0.1191', 'logps/rejected': '-2.355', 'logps/chosen': '-1.164', 'logits/rejected': '-3.216', 'logits/chosen': '-3.227', 'nll_loss': '1.187', 'log_odds_ratio': '-0.2846', 'log_odds_chosen': '1.578', 'epoch': '0.32'}
+{'train_runtime': '9.469', 'train_samples_per_second': '4.224', 'train_steps_per_second': '0.528', 'train_loss': '1.187', 'epoch': '0.336'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '11.52', 'train_samples_per_second': '4.168', 'train_steps_per_second': '0.521', 'train_loss': '1.124', 'epoch': '0.384'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '1.07', 'grad_norm': '2.018', 'learning_rate': '0.0001661', 'rewards/chosen': '-0.07717', 'rewards/rejected': '-0.2154', 'rewards/accuracies': '1', 'rewards/margins': '0.1382', 'logps/rejected': '-2.154', 'logps/chosen': '-0.7717', 'logits/rejected': '-4.08', 'logits/chosen': '-3.926', 'nll_loss': '1.052', 'log_odds_ratio': '-0.177', 'log_odds_chosen': '2.179', 'epoch': '0.4'}
+{'train_runtime': '15.96', 'train_samples_per_second': '3.007', 'train_steps_per_second': '0.376', 'train_loss': '1.052', 'epoch': '0.432'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '8.269', 'train_samples_per_second': '3.87', 'train_steps_per_second': '0.484', 'train_loss': '0.9759', 'epoch': '0.464'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.9803', 'grad_norm': '2.385', 'learning_rate': '0.0001579', 'rewards/chosen': '-0.1001', 'rewards/rejected': '-0.2297', 'rewards/accuracies': '0.875', 'rewards/margins': '0.1296', 'logps/rejected': '-2.297', 'logps/chosen': '-1.001', 'logits/rejected': '-2.907', 'logits/chosen': '-2.746', 'nll_loss': '0.9519', 'log_odds_ratio': '-0.2839', 'log_odds_chosen': '1.935', 'epoch': '0.48'}
+{'eval_loss': '0.9796', 'eval_runtime': '31.71', 'eval_samples_per_second': '9.462', 'eval_steps_per_second': '1.198', 'eval_rewards/chosen': '-0.09998', 'eval_rewards/rejected': '-0.2271', 'eval_rewards/accuracies': '0.8487', 'eval_rewards/margins': '0.1272', 'eval_logps/rejected': '-2.271', 'eval_logps/chosen': '-0.9998', 'eval_logits/rejected': '-2.68', 'eval_logits/chosen': '-2.699', 'eval_nll_loss': '0.946', 'eval_log_odds_ratio': '-0.3279', 'eval_log_odds_chosen': '1.82', 'epoch': '0.496'}
+{'train_runtime': '58.53', 'train_samples_per_second': '0.683', 'train_steps_per_second': '0.085', 'train_loss': '0.9579', 'epoch': '0.504'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '15.39', 'train_samples_per_second': '2.6', 'train_steps_per_second': '0.325', 'train_loss': '1.112', 'epoch': '0.544'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.8962', 'grad_norm': '2.31', 'learning_rate': '0.0001496', 'rewards/chosen': '-0.1037', 'rewards/rejected': '-0.182', 'rewards/accuracies': '0.75', 'rewards/margins': '0.07826', 'logps/rejected': '-1.82', 'logps/chosen': '-1.037', 'logits/rejected': '-1.915', 'logits/chosen': '-2.035', 'nll_loss': '0.858', 'log_odds_ratio': '-0.3819', 'log_odds_chosen': '1.197', 'epoch': '0.56'}
+{'train_runtime': '7.541', 'train_samples_per_second': '3.182', 'train_steps_per_second': '0.398', 'train_loss': '0.9807', 'epoch': '0.568'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '9.966', 'train_samples_per_second': '3.211', 'train_steps_per_second': '0.401', 'train_loss': '0.9707', 'epoch': '0.6'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '9.498', 'train_samples_per_second': '2.527', 'train_steps_per_second': '0.316', 'train_loss': '0.9677', 'epoch': '0.624'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.9783', 'grad_norm': '2.132', 'learning_rate': '0.0001413', 'rewards/chosen': '-0.1005', 'rewards/rejected': '-0.2078', 'rewards/accuracies': '0.9375', 'rewards/margins': '0.1072', 'logps/rejected': '-2.078', 'logps/chosen': '-1.005', 'logits/rejected': '-1.772', 'logits/chosen': '-1.928', 'nll_loss': '0.9493', 'log_odds_ratio': '-0.2903', 'log_odds_chosen': '1.512', 'epoch': '0.64'}
+{'train_runtime': '18.51', 'train_samples_per_second': '3.457', 'train_steps_per_second': '0.432', 'train_loss': '0.9751', 'epoch': '0.688'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '1.098', 'grad_norm': '2.019', 'learning_rate': '0.0001331', 'rewards/chosen': '-0.08532', 'rewards/rejected': '-0.197', 'rewards/accuracies': '0.9062', 'rewards/margins': '0.1116', 'logps/rejected': '-1.97', 'logps/chosen': '-0.8532', 'logits/rejected': '-2.665', 'logits/chosen': '-2.697', 'nll_loss': '1.059', 'log_odds_ratio': '-0.3888', 'log_odds_chosen': '1.849', 'epoch': '0.72'}
+{'train_runtime': '21.95', 'train_samples_per_second': '4.01', 'train_steps_per_second': '0.501', 'train_loss': '0.9406', 'epoch': '0.776'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.7809', 'grad_norm': '1.973', 'learning_rate': '0.0001248', 'rewards/chosen': '-0.0614', 'rewards/rejected': '-0.1568', 'rewards/accuracies': '0.9583', 'rewards/margins': '0.09541', 'logps/rejected': '-1.568', 'logps/chosen': '-0.614', 'logits/rejected': '-1.963', 'logits/chosen': '-2.121', 'nll_loss': '0.7526', 'log_odds_ratio': '-0.2829', 'log_odds_chosen': '1.706', 'epoch': '0.8'}
+{'train_runtime': '10.69', 'train_samples_per_second': '3.742', 'train_steps_per_second': '0.468', 'train_loss': '0.8481', 'epoch': '0.816'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '8.204', 'train_samples_per_second': '3.901', 'train_steps_per_second': '0.488', 'train_loss': '0.7103', 'epoch': '0.848'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '8.074', 'train_samples_per_second': '2.972', 'train_steps_per_second': '0.372', 'train_loss': '0.8576', 'epoch': '0.872'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.6411', 'grad_norm': '2.052', 'learning_rate': '0.0001165', 'rewards/chosen': '-0.0588', 'rewards/rejected': '-0.2298', 'rewards/accuracies': '0.875', 'rewards/margins': '0.171', 'logps/rejected': '-2.298', 'logps/chosen': '-0.588', 'logits/rejected': '-2.529', 'logits/chosen': '-2.448', 'nll_loss': '0.6229', 'log_odds_ratio': '-0.1813', 'log_odds_chosen': '2.757', 'epoch': '0.88'}
+{'train_runtime': '8.628', 'train_samples_per_second': '3.709', 'train_steps_per_second': '0.464', 'train_loss': '0.8186', 'epoch': '0.904'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '10.59', 'train_samples_per_second': '3.777', 'train_steps_per_second': '0.472', 'train_loss': '0.7962', 'epoch': '0.944'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.7139', 'grad_norm': '1.958', 'learning_rate': '0.0001083', 'rewards/chosen': '-0.05526', 'rewards/rejected': '-0.1826', 'rewards/accuracies': '0.9375', 'rewards/margins': '0.1273', 'logps/rejected': '-1.826', 'logps/chosen': '-0.5526', 'logits/rejected': '-2.967', 'logits/chosen': '-3.108', 'nll_loss': '0.6956', 'log_odds_ratio': '-0.1834', 'log_odds_chosen': '2.378', 'epoch': '0.96'}
+{'train_runtime': '8.774', 'train_samples_per_second': '4.559', 'train_steps_per_second': '0.57', 'train_loss': '0.7452', 'epoch': '0.984'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'eval_loss': '0.8242', 'eval_runtime': '21.22', 'eval_samples_per_second': '14.14', 'eval_steps_per_second': '1.791', 'eval_rewards/chosen': '-0.04973', 'eval_rewards/rejected': '-0.2135', 'eval_rewards/accuracies': '0.9474', 'eval_rewards/margins': '0.1637', 'eval_logps/rejected': '-2.135', 'eval_logps/chosen': '-0.4973', 'eval_logits/rejected': '-3.104', 'eval_logits/chosen': '-3.171', 'eval_nll_loss': '0.8061', 'eval_log_odds_ratio': '-0.1721', 'eval_log_odds_chosen': '2.839', 'epoch': '0.992'}
+{'train_runtime': '27.5', 'train_samples_per_second': '0.582', 'train_steps_per_second': '0.073', 'train_loss': '0.7412', 'epoch': '1'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.7786', 'grad_norm': '1.824', 'learning_rate': '0.0001', 'rewards/chosen': '-0.04431', 'rewards/rejected': '-0.1973', 'rewards/accuracies': '0.95', 'rewards/margins': '0.153', 'logps/rejected': '-1.973', 'logps/chosen': '-0.4431', 'logits/rejected': '-3.74', 'logits/chosen': '-3.801', 'nll_loss': '0.7588', 'log_odds_ratio': '-0.1981', 'log_odds_chosen': '2.683', 'epoch': '1.04'}
+{'train_runtime': '13.61', 'train_samples_per_second': '3.527', 'train_steps_per_second': '0.441', 'train_loss': '0.7745', 'epoch': '1.048'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '5.735', 'train_samples_per_second': '2.79', 'train_steps_per_second': '0.349', 'train_loss': '0.8865', 'epoch': '1.064'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.7536', 'grad_norm': '2.699', 'learning_rate': '9.174e-05', 'rewards/chosen': '-0.0367', 'rewards/rejected': '-0.2279', 'rewards/accuracies': '1', 'rewards/margins': '0.1912', 'logps/rejected': '-2.279', 'logps/chosen': '-0.367', 'logits/rejected': '-3.593', 'logits/chosen': '-3.608', 'nll_loss': '0.7442', 'log_odds_ratio': '-0.09484', 'log_odds_chosen': '3.554', 'epoch': '1.12'}
+{'train_runtime': '18.7', 'train_samples_per_second': '3.851', 'train_steps_per_second': '0.481', 'train_loss': '0.7464', 'epoch': '1.136'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '13.04', 'train_samples_per_second': '3.681', 'train_steps_per_second': '0.46', 'train_loss': '0.7104', 'epoch': '1.184'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.9045', 'grad_norm': '2.026', 'learning_rate': '8.347e-05', 'rewards/chosen': '-0.02789', 'rewards/rejected': '-0.1684', 'rewards/accuracies': '0.9375', 'rewards/margins': '0.1405', 'logps/rejected': '-1.684', 'logps/chosen': '-0.2789', 'logits/rejected': '-4.506', 'logits/chosen': '-4.446', 'nll_loss': '0.8916', 'log_odds_ratio': '-0.1292', 'log_odds_chosen': '2.82', 'epoch': '1.2'}
+{'train_runtime': '13.72', 'train_samples_per_second': '4.081', 'train_steps_per_second': '0.51', 'train_loss': '0.7262', 'epoch': '1.24'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.6866', 'grad_norm': '1.788', 'learning_rate': '7.521e-05', 'rewards/chosen': '-0.03121', 'rewards/rejected': '-0.2363', 'rewards/accuracies': '1', 'rewards/margins': '0.2051', 'logps/rejected': '-2.363', 'logps/chosen': '-0.3121', 'logits/rejected': '-4.355', 'logits/chosen': '-4.506', 'nll_loss': '0.6776', 'log_odds_ratio': '-0.08999', 'log_odds_chosen': '3.74', 'epoch': '1.28'}
+{'train_runtime': '14.21', 'train_samples_per_second': '2.816', 'train_steps_per_second': '0.352', 'train_loss': '0.6866', 'epoch': '1.28'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.7168', 'grad_norm': '2.645', 'learning_rate': '6.694e-05', 'rewards/chosen': '-0.03289', 'rewards/rejected': '-0.2269', 'rewards/accuracies': '0.975', 'rewards/margins': '0.194', 'logps/rejected': '-2.269', 'logps/chosen': '-0.3289', 'logits/rejected': '-4.051', 'logits/chosen': '-4.21', 'nll_loss': '0.7074', 'log_odds_ratio': '-0.09336', 'log_odds_chosen': '3.744', 'epoch': '1.36'}
+{'train_runtime': '22.75', 'train_samples_per_second': '3.867', 'train_steps_per_second': '0.483', 'train_loss': '0.7145', 'epoch': '1.368'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '12.51', 'train_samples_per_second': '3.837', 'train_steps_per_second': '0.48', 'train_loss': '0.6902', 'epoch': '1.416'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.7013', 'grad_norm': '1.656', 'learning_rate': '5.868e-05', 'rewards/chosen': '-0.01659', 'rewards/rejected': '-0.2369', 'rewards/accuracies': '1', 'rewards/margins': '0.2203', 'logps/rejected': '-2.369', 'logps/chosen': '-0.1659', 'logits/rejected': '-5.357', 'logits/chosen': '-5.489', 'nll_loss': '0.6984', 'log_odds_ratio': '-0.02881', 'log_odds_chosen': '4.974', 'epoch': '1.44'}
+{'train_runtime': '9.891', 'train_samples_per_second': '4.044', 'train_steps_per_second': '0.506', 'train_loss': '0.6231', 'epoch': '1.456'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'eval_loss': '0.775', 'eval_runtime': '28.01', 'eval_samples_per_second': '10.71', 'eval_steps_per_second': '1.357', 'eval_rewards/chosen': '-0.03034', 'eval_rewards/rejected': '-0.2491', 'eval_rewards/accuracies': '0.9704', 'eval_rewards/margins': '0.2188', 'eval_logps/rejected': '-2.491', 'eval_logps/chosen': '-0.3034', 'eval_logits/rejected': '-4.307', 'eval_logits/chosen': '-4.46', 'eval_nll_loss': '0.7639', 'eval_log_odds_ratio': '-0.09553', 'eval_log_odds_chosen': '4.208', 'epoch': '1.488'}
+{'train_runtime': '37.78', 'train_samples_per_second': '0.847', 'train_steps_per_second': '0.106', 'train_loss': '0.7333', 'epoch': '1.488'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.6707', 'grad_norm': '1.965', 'learning_rate': '5.041e-05', 'rewards/chosen': '-0.03014', 'rewards/rejected': '-0.2198', 'rewards/accuracies': '0.9688', 'rewards/margins': '0.1896', 'logps/rejected': '-2.198', 'logps/chosen': '-0.3014', 'logits/rejected': '-4.601', 'logits/chosen': '-4.61', 'nll_loss': '0.6611', 'log_odds_ratio': '-0.09582', 'log_odds_chosen': '3.795', 'epoch': '1.52'}
+{'train_runtime': '18.12', 'train_samples_per_second': '3.09', 'train_steps_per_second': '0.386', 'train_loss': '0.708', 'epoch': '1.544'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '9.814', 'train_samples_per_second': '4.076', 'train_steps_per_second': '0.509', 'train_loss': '0.7211', 'epoch': '1.584'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.7899', 'grad_norm': '2.195', 'learning_rate': '4.215e-05', 'rewards/chosen': '-0.0197', 'rewards/rejected': '-0.2357', 'rewards/accuracies': '1', 'rewards/margins': '0.216', 'logps/rejected': '-2.357', 'logps/chosen': '-0.197', 'logits/rejected': '-4.492', 'logits/chosen': '-4.603', 'nll_loss': '0.7849', 'log_odds_ratio': '-0.04949', 'log_odds_chosen': '4.468', 'epoch': '1.6'}
+{'train_runtime': '6.416', 'train_samples_per_second': '3.741', 'train_steps_per_second': '0.468', 'train_loss': '0.7362', 'epoch': '1.608'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '8.599', 'train_samples_per_second': '3.721', 'train_steps_per_second': '0.465', 'train_loss': '0.6537', 'epoch': '1.64'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.6632', 'grad_norm': '1.584', 'learning_rate': '3.388e-05', 'rewards/chosen': '-0.01855', 'rewards/rejected': '-0.2488', 'rewards/accuracies': '1', 'rewards/margins': '0.2302', 'logps/rejected': '-2.488', 'logps/chosen': '-0.1855', 'logits/rejected': '-4.439', 'logits/chosen': '-4.609', 'nll_loss': '0.6595', 'log_odds_ratio': '-0.03719', 'log_odds_chosen': '4.866', 'epoch': '1.68'}
+{'train_runtime': '9.122', 'train_samples_per_second': '4.385', 'train_steps_per_second': '0.548', 'train_loss': '0.6632', 'epoch': '1.68'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '10.51', 'train_samples_per_second': '3.806', 'train_steps_per_second': '0.476', 'train_loss': '0.6625', 'epoch': '1.72'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '8.124', 'train_samples_per_second': '3.939', 'train_steps_per_second': '0.492', 'train_loss': '0.7069', 'epoch': '1.752'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.6087', 'grad_norm': '1.365', 'learning_rate': '2.562e-05', 'rewards/chosen': '-0.004314', 'rewards/rejected': '-0.3062', 'rewards/accuracies': '1', 'rewards/margins': '0.3019', 'logps/rejected': '-3.062', 'logps/chosen': '-0.04314', 'logits/rejected': '-4.215', 'logits/chosen': '-4.573', 'nll_loss': '0.6082', 'log_odds_ratio': '-0.005466', 'log_odds_chosen': '6.62', 'epoch': '1.76'}
+{'train_runtime': '6.569', 'train_samples_per_second': '2.436', 'train_steps_per_second': '0.304', 'train_loss': '0.8218', 'epoch': '1.768'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '11.05', 'train_samples_per_second': '4.342', 'train_steps_per_second': '0.543', 'train_loss': '0.7217', 'epoch': '1.816'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.8314', 'grad_norm': '1.828', 'learning_rate': '1.736e-05', 'rewards/chosen': '-0.02228', 'rewards/rejected': '-0.2401', 'rewards/accuracies': '0.9583', 'rewards/margins': '0.2178', 'logps/rejected': '-2.401', 'logps/chosen': '-0.2228', 'logits/rejected': '-5.128', 'logits/chosen': '-5.276', 'nll_loss': '0.8233', 'log_odds_ratio': '-0.08151', 'log_odds_chosen': '4.465', 'epoch': '1.84'}
+{'train_runtime': '9.647', 'train_samples_per_second': '4.147', 'train_steps_per_second': '0.518', 'train_loss': '0.8334', 'epoch': '1.856'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '14.43', 'train_samples_per_second': '2.771', 'train_steps_per_second': '0.346', 'train_loss': '0.7101', 'epoch': '1.896'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.6743', 'grad_norm': '1.698', 'learning_rate': '9.091e-06', 'rewards/chosen': '-0.01572', 'rewards/rejected': '-0.2508', 'rewards/accuracies': '0.9583', 'rewards/margins': '0.2351', 'logps/rejected': '-2.508', 'logps/chosen': '-0.1572', 'logits/rejected': '-3.872', 'logits/chosen': '-4.127', 'nll_loss': '0.6662', 'log_odds_ratio': '-0.0809', 'log_odds_chosen': '4.877', 'epoch': '1.92'}
+{'train_runtime': '9.525', 'train_samples_per_second': '4.199', 'train_steps_per_second': '0.525', 'train_loss': '0.6275', 'epoch': '1.936'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'train_runtime': '8.725', 'train_samples_per_second': '4.584', 'train_steps_per_second': '0.573', 'train_loss': '0.6429', 'epoch': '1.976'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'eval_loss': '0.7531', 'eval_runtime': '20.04', 'eval_samples_per_second': '14.97', 'eval_steps_per_second': '1.896', 'eval_rewards/chosen': '-0.02556', 'eval_rewards/rejected': '-0.2586', 'eval_rewards/accuracies': '0.977', 'eval_rewards/margins': '0.233', 'eval_logps/rejected': '-2.586', 'eval_logps/chosen': '-0.2556', 'eval_logits/rejected': '-3.992', 'eval_logits/chosen': '-4.139', 'eval_nll_loss': '0.7434', 'eval_log_odds_ratio': '-0.07848', 'eval_log_odds_chosen': '4.6', 'epoch': '1.984'}
+{'train_runtime': '26.05', 'train_samples_per_second': '0.614', 'train_steps_per_second': '0.077', 'train_loss': '0.8545', 'epoch': '1.992'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
+{'loss': '0.6058', 'grad_norm': '1.669', 'learning_rate': '8.264e-07', 'rewards/chosen': '-0.01052', 'rewards/rejected': '-0.3202', 'rewards/accuracies': '1', 'rewards/margins': '0.3097', 'logps/rejected': '-3.202', 'logps/chosen': '-0.1052', 'logits/rejected': '-3.478', 'logits/chosen': '-3.872', 'nll_loss': '0.6024', 'log_odds_ratio': '-0.03377', 'log_odds_chosen': '5.704', 'epoch': '2'}
+{'eval_loss': '0.7527', 'eval_runtime': '21.5', 'eval_samples_per_second': '13.95', 'eval_steps_per_second': '1.767', 'eval_rewards/chosen': '-0.02548', 'eval_rewards/rejected': '-0.2582', 'eval_rewards/accuracies': '0.9803', 'eval_rewards/margins': '0.2327', 'eval_logps/rejected': '-2.582', 'eval_logps/chosen': '-0.2548', 'eval_logits/rejected': '-3.997', 'eval_logits/chosen': '-4.147', 'eval_nll_loss': '0.743', 'eval_log_odds_ratio': '-0.0791', 'eval_log_odds_chosen': '4.598', 'epoch': '2'}
+{'train_runtime': '23.44', 'train_samples_per_second': '0.341', 'train_steps_per_second': '0.043', 'train_loss': '0.6058', 'epoch': '2'}
+🏃 View run 20261215T084905Z-orpo-573081c4 at: http://127.0.0.1:5050/#/experiments/2/runs/06c27cd26b19419289ff19d369a87de0
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/2
