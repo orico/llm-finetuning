@@ -1,4 +1,4 @@
-# llm-finetuneing
+# llm-finetuning
 
 A test bench that compares **fine-tuning methods** (ways of further training a language model on new examples) on **one small model and one task**, on an Apple-chip Mac, then checks whether the conclusions hold on a second task. Only the method changes between runs, so differences in the results come from the method.
 
@@ -275,8 +275,8 @@ Every run is checked the same way: accuracy on 1,000 official test messages (noi
 ## Quick start
 
 ```sh
-git clone git@github.com:orico/llm-finetuneing.git
-cd llm-finetuneing
+git clone git@github.com:orico/llm-finetuning.git
+cd llm-finetuning
 cp .env.example .env          # then put your Hugging Face token in it
 uv sync                       # creates the one shared .venv
 uv run ftbench --help
