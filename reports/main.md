@@ -21,7 +21,7 @@
 | dpo | dpo | lora | 69.5% (±2.9) | +68.2 (beyond noise) | 0.704 | 44 | 32.0% (+0.6) | 68.8% (+1.0) | 1.396% | 1,072.4 MB | 9.8 min | `20261215T115140Z-dpo-e503e2d3` |
 | grpo | grpo | lora | 68.4% (±2.9) | +67.1 (beyond noise) | 0.692 | 48 | 32.0% (+0.6) | 68.8% (+1.0) | 1.396% | 1,072.4 MB | 5.4 min | `20261215T120611Z-grpo-cc88248f` |
 
-Accuracy on 1,000 official Banking77 test messages; band = 1.96 x sqrt(p(1-p)/n). A gain is "beyond noise" when it exceeds the combined band of both runs. HellaSwag and PIQA: 500 fixed questions each; the change is in points against zero-shot (untrained). Test scores are worked out again from each run's saved answers with the current answer reader.
+Accuracy on 1,000 Banking77 test questions; band = 1.96 x sqrt(p(1-p)/n). A gain is "beyond noise" when it exceeds the combined band of both runs. HellaSwag and PIQA: 500 fixed questions each; the change is in points against zero-shot (untrained). Test scores are worked out again from each run's saved answers with the current answer reader.
 
 ## Which differences are real
 

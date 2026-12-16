@@ -12,4 +12,6 @@ Date: 2026-12-15. Status: accepted.
 | Batch | 4 messages per pass, 2 passes per update: every update still uses 8 messages, as on Banking77 | Measured on full fine-tuning with the longest training sequences (172–225 tokens): 8 per pass, the GPU's highest allocation 12.2 GB, free memory fell to 2.5 GB (the governor's floor), 2.7 s per update; 4 × 2, 9.5 GB, about 3.0 s per update. Memory, not speed, stopped runs on this shared Mac |
 | Precision, recall, F1 | Not reported ("—") | Each query is its own answer; there is no label list to average over |
 
+**Result (2026-12-16).** 15 of 16 methods ran (ORPO did not fit in memory and was skipped). The two tasks rank the methods much alike (Spearman +0.88), and 11 of 14 verdicts against LoRA agree. What did not carry over: on text-to-SQL, full fine-tuning, last 4 layers and continued pre-training do not beat LoRA.
+
 **Limits.** Exact match is strict: two different correct queries count as one wrong, for every method alike. The tables hold no data, so the queries cannot be run to compare results.
