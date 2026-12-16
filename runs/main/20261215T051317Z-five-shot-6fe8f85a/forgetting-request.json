@@ -1,0 +1,7 @@
+{
+  "adapter_dir": null,
+  "batch_size": 16,
+  "model_dir": "/Users/ori/.cache/huggingface/hub/models--google--gemma-3-270m-it/snapshots/ac82b4e820549b854eebf28ce6dedaf9fdfa17b3",
+  "questions": 500,
+  "seed": 0
+}

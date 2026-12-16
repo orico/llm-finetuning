@@ -1,0 +1,10 @@
+{
+  "best_check_loss": null,
+  "best_checkpoint": null,
+  "learning_rate": 1e-05,
+  "steps": 150,
+  "total_parameters": 271895168,
+  "trainable_parameters": 3796992,
+  "trainable_share": 0.013964911653008854,
+  "weights_bytes": 1072419256
+}

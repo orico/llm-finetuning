@@ -1,0 +1,35 @@
+{
+  "forgetting": {
+    "hellaswag": {
+      "accuracy": 0.302,
+      "band": 0.04024410301149722,
+      "n": 500
+    },
+    "piqa": {
+      "accuracy": 0.682,
+      "band": 0.04082035868534229,
+      "n": 500
+    }
+  },
+  "scores": {
+    "accuracy": 0.303,
+    "accuracy_band": 0.028483527618607916,
+    "n": 1000.0,
+    "unreadable": 1.0
+  },
+  "seconds": {
+    "answer": 154.312468832999,
+    "forgetting": 157.11578941700282,
+    "train": 652.1321096660104
+  },
+  "training": {
+    "best_check_loss": 0.24858571588993073,
+    "best_checkpoint": "/Users/ori/Projects/llm-finetuneing/runs/sql/20261215T184142Z-ia3-13cae46c/checkpoints/checkpoint-250",
+    "learning_rate": 0.003,
+    "steps": 250,
+    "total_parameters": 268144256,
+    "trainable_parameters": 46080,
+    "trainable_share": 0.000171847798223953,
+    "weights_bytes": 190768
+  }
+}

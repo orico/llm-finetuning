@@ -1,0 +1,37 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 81,
+      "sha256": "748c964f9b7e5f2c3770ce013bbc0153be7c54311d9692c343b6188eefe77ac6"
+    },
+    "chat_template.jinja": {
+      "bytes": 1532,
+      "sha256": "7de1c58e208eda46e9c7f86397df37ec49883aeece39fb961e0a6b24088dd3c4"
+    },
+    "config.json": {
+      "bytes": 1727,
+      "sha256": "21511cdd8807c02c1da9a7f41914f198a9487ecc864aacc206aeafa4e6ffb2f1"
+    },
+    "generation_config.json": {
+      "bytes": 173,
+      "sha256": "f3d7bb125d6b8751b8fc57c7155c10d6716ebe5a64900a27f56ca236c1c0c241"
+    },
+    "model.safetensors": {
+      "bytes": 150939130,
+      "sha256": "bf8b442cff5dd7c9ac6b5695310d5b66a4d0a4c3780f5c774fb90cd0c352bd9d"
+    },
+    "model.safetensors.index.json": {
+      "bytes": 34944,
+      "sha256": "3ef9f6408eebccbe14976dd8db24d75d848f01c4430aa8b5924d97782a0930fb"
+    },
+    "tokenizer.json": {
+      "bytes": 33384567,
+      "sha256": "daab2354f8a74e70d70b4d1f804939b68a8c9624dd06cb7858e52dd8970e9726"
+    },
+    "tokenizer_config.json": {
+      "bytes": 730,
+      "sha256": "0c2eff39d77838f2da416cde4ab20111bae5b4ac6fcb11c627431f1658e1ee4d"
+    }
+  },
+  "folder": "/Users/ori/Projects/llm-finetuneing/data/models/gemma270m-ac82b4e82054-q4"
+}

@@ -1,0 +1,7 @@
+depends_on: []
+experiment: main
+kind: quantize
+name: quantize
+params:
+  model: gemma270m
+seed: 0

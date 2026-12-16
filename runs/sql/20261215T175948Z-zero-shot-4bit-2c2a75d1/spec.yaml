@@ -1,0 +1,18 @@
+depends_on:
+- quantize
+experiment: sql
+kind: method
+name: zero-shot-4bit
+params:
+  eval_batch_size: 16
+  forgetting_batch_size: 2
+  forgetting_questions: 500
+  list_labels: true
+  max_new_tokens: null
+  model: gemma270m
+  quantized: true
+  shots: 0
+  task: sql
+  test_limit: null
+  training: null
+seed: 0

@@ -1,0 +1,7 @@
+{
+  "adapter_dir": null,
+  "batch_size": 2,
+  "model_dir": "/Users/ori/Projects/llm-finetuneing/runs/sql/20261215T175948Z-zero-shot-4bit-2c2a75d1/fused",
+  "questions": 500,
+  "seed": 0
+}

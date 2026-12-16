@@ -1,0 +1,10 @@
+depends_on: []
+experiment: main
+kind: teacher-labels
+name: teacher
+params:
+  max_new_tokens: 24
+  request_timeout_s: 120.0
+  teacher: qwen2.5:3b
+  train_limit: null
+seed: 0

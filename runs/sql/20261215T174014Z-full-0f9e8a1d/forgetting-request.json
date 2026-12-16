@@ -1,0 +1,7 @@
+{
+  "adapter_dir": null,
+  "batch_size": 2,
+  "model_dir": "/Users/ori/Projects/llm-finetuneing/runs/sql/20261215T174014Z-full-0f9e8a1d/weights",
+  "questions": 500,
+  "seed": 0
+}

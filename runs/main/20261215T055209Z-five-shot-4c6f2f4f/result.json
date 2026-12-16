@@ -1,0 +1,26 @@
+{
+  "forgetting": {
+    "hellaswag": {
+      "accuracy": 0.314,
+      "band": 0.04068159304648725,
+      "n": 500
+    },
+    "piqa": {
+      "accuracy": 0.678,
+      "band": 0.04095565273805314,
+      "n": 500
+    }
+  },
+  "scores": {
+    "accuracy": 0.107,
+    "accuracy_band": 0.01915903759587104,
+    "macro_f1": 0.12257960390969345,
+    "n": 1000.0,
+    "unreadable": 701.0
+  },
+  "seconds": {
+    "answer": 366.0263355000061,
+    "forgetting": 131.00592037499882
+  },
+  "training": null
+}

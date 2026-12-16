@@ -1,0 +1,27 @@
+depends_on:
+- lora
+experiment: main
+kind: method
+name: grpo
+params:
+  eval_batch_size: 16
+  forgetting_batch_size: 2
+  forgetting_questions: 500
+  list_labels: false
+  max_new_tokens: 24
+  model: gemma270m
+  shots: 0
+  test_limit: null
+  training:
+    batch_size: 8
+    epochs: 1.0
+    evaluations_per_epoch: 2
+    labels_from: null
+    learning_rate: null
+    max_length: 128
+    signal: grpo
+    spare_messages: 300
+    start_from: lora
+    train_limit: null
+    weights: lora
+seed: 0

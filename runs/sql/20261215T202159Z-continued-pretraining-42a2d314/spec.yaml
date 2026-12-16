@@ -1,0 +1,29 @@
+depends_on: []
+experiment: sql
+kind: method
+name: continued-pretraining
+params:
+  eval_batch_size: 16
+  forgetting_batch_size: 2
+  forgetting_questions: 500
+  list_labels: false
+  max_new_tokens: null
+  model: gemma270m
+  quantized: false
+  shots: 0
+  task: sql
+  test_limit: null
+  training:
+    batch_size: null
+    epochs: 2.0
+    evaluations_per_epoch: 2
+    gradient_accumulation: null
+    labels_from: null
+    learning_rate: null
+    max_length: null
+    signal: continued-pretraining
+    spare_messages: 3000
+    start_from: null
+    train_limit: null
+    weights: lora
+seed: 0

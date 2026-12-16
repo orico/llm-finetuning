@@ -1,0 +1,8 @@
+depends_on: []
+experiment: main
+kind: method
+name: five-shot
+params:
+  list_labels: true
+  shots: 5
+seed: 0

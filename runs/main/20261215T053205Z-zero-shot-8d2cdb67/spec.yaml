@@ -1,0 +1,8 @@
+depends_on: []
+experiment: main
+kind: method
+name: zero-shot
+params:
+  list_labels: true
+  shots: 0
+seed: 0

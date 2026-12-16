@@ -1,0 +1,17 @@
+depends_on: []
+experiment: sql
+kind: method
+name: five-shot
+params:
+  eval_batch_size: 16
+  forgetting_batch_size: 2
+  forgetting_questions: 500
+  list_labels: true
+  max_new_tokens: null
+  model: gemma270m
+  quantized: false
+  shots: 5
+  task: sql
+  test_limit: null
+  training: null
+seed: 0

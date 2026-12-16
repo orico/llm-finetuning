@@ -1,0 +1,9 @@
+depends_on: []
+experiment: data
+kind: data-fetch
+name: fetch
+params:
+  model: gemma270m
+  ollama_models:
+  - qwen2.5:3b
+seed: 0

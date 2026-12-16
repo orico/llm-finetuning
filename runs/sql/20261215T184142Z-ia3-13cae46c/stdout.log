@@ -1,0 +1,33 @@
+{'loss': '1.232', 'grad_norm': '0.623', 'learning_rate': '0.002988', 'entropy': '0.203', 'mean_token_accuracy': '0.7705', 'num_tokens': '7914', 'epoch': '0.08'}
+{'loss': '0.5071', 'grad_norm': '0.5751', 'learning_rate': '0.002864', 'entropy': '0.1689', 'mean_token_accuracy': '0.916', 'num_tokens': '1.577e+04', 'epoch': '0.16'}
+{'loss': '0.3437', 'grad_norm': '0.3319', 'learning_rate': '0.00274', 'entropy': '0.2481', 'mean_token_accuracy': '0.9305', 'num_tokens': '2.329e+04', 'epoch': '0.24'}
+{'loss': '0.3419', 'grad_norm': '0.2471', 'learning_rate': '0.002616', 'entropy': '0.2757', 'mean_token_accuracy': '0.9313', 'num_tokens': '3.108e+04', 'epoch': '0.32'}
+{'loss': '0.3981', 'grad_norm': '0.2295', 'learning_rate': '0.002492', 'entropy': '0.3291', 'mean_token_accuracy': '0.9244', 'num_tokens': '3.894e+04', 'epoch': '0.4'}
+{'loss': '0.2762', 'grad_norm': '0.1895', 'learning_rate': '0.002368', 'entropy': '0.2881', 'mean_token_accuracy': '0.9395', 'num_tokens': '4.684e+04', 'epoch': '0.48'}
+{'eval_loss': '0.3311', 'eval_runtime': '26.7', 'eval_samples_per_second': '11.24', 'eval_steps_per_second': '2.809', 'eval_entropy': '0.3145', 'eval_mean_token_accuracy': '0.9282', 'eval_num_tokens': '4.83e+04', 'epoch': '0.496'}
+{'loss': '0.3061', 'grad_norm': '0.1458', 'learning_rate': '0.002244', 'entropy': '0.2885', 'mean_token_accuracy': '0.9329', 'num_tokens': '5.458e+04', 'epoch': '0.56'}
+{'loss': '0.309', 'grad_norm': '0.2596', 'learning_rate': '0.00212', 'entropy': '0.2463', 'mean_token_accuracy': '0.9366', 'num_tokens': '6.265e+04', 'epoch': '0.64'}
+{'loss': '0.2833', 'grad_norm': '0.2675', 'learning_rate': '0.001996', 'entropy': '0.2796', 'mean_token_accuracy': '0.934', 'num_tokens': '7.038e+04', 'epoch': '0.72'}
+{'loss': '0.2564', 'grad_norm': '0.3523', 'learning_rate': '0.001872', 'entropy': '0.2307', 'mean_token_accuracy': '0.943', 'num_tokens': '7.826e+04', 'epoch': '0.8'}
+{'loss': '0.303', 'grad_norm': '0.2209', 'learning_rate': '0.001748', 'entropy': '0.2679', 'mean_token_accuracy': '0.9328', 'num_tokens': '8.616e+04', 'epoch': '0.88'}
+{'loss': '0.2655', 'grad_norm': '0.1999', 'learning_rate': '0.001624', 'entropy': '0.2629', 'mean_token_accuracy': '0.9426', 'num_tokens': '9.392e+04', 'epoch': '0.96'}
+{'eval_loss': '0.2711', 'eval_runtime': '26.73', 'eval_samples_per_second': '11.22', 'eval_steps_per_second': '2.806', 'eval_entropy': '0.2708', 'eval_mean_token_accuracy': '0.9404', 'eval_num_tokens': '9.729e+04', 'epoch': '0.992'}
+{'loss': '0.2574', 'grad_norm': '0.2382', 'learning_rate': '0.0015', 'entropy': '0.2544', 'mean_token_accuracy': '0.9415', 'num_tokens': '1.02e+05', 'epoch': '1.04'}
+{'loss': '0.2108', 'grad_norm': '0.2076', 'learning_rate': '0.001376', 'entropy': '0.2424', 'mean_token_accuracy': '0.9496', 'num_tokens': '1.101e+05', 'epoch': '1.12'}
+{'loss': '0.2046', 'grad_norm': '0.2516', 'learning_rate': '0.001252', 'entropy': '0.2132', 'mean_token_accuracy': '0.9485', 'num_tokens': '1.178e+05', 'epoch': '1.2'}
+{'loss': '0.2953', 'grad_norm': '0.3407', 'learning_rate': '0.001128', 'entropy': '0.2091', 'mean_token_accuracy': '0.9367', 'num_tokens': '1.254e+05', 'epoch': '1.28'}
+{'loss': '0.2366', 'grad_norm': '0.1779', 'learning_rate': '0.001004', 'entropy': '0.2262', 'mean_token_accuracy': '0.9437', 'num_tokens': '1.335e+05', 'epoch': '1.36'}
+{'loss': '0.1978', 'grad_norm': '0.187', 'learning_rate': '0.0008802', 'entropy': '0.225', 'mean_token_accuracy': '0.9514', 'num_tokens': '1.413e+05', 'epoch': '1.44'}
+{'eval_loss': '0.2559', 'eval_runtime': '26.66', 'eval_samples_per_second': '11.25', 'eval_steps_per_second': '2.813', 'eval_entropy': '0.2278', 'eval_mean_token_accuracy': '0.9428', 'eval_num_tokens': '1.459e+05', 'epoch': '1.488'}
+{'loss': '0.2248', 'grad_norm': '0.3276', 'learning_rate': '0.0007562', 'entropy': '0.2098', 'mean_token_accuracy': '0.9488', 'num_tokens': '1.49e+05', 'epoch': '1.52'}
+{'loss': '0.1831', 'grad_norm': '0.2596', 'learning_rate': '0.0006322', 'entropy': '0.2113', 'mean_token_accuracy': '0.9564', 'num_tokens': '1.57e+05', 'epoch': '1.6'}
+{'loss': '0.2328', 'grad_norm': '0.2877', 'learning_rate': '0.0005083', 'entropy': '0.2045', 'mean_token_accuracy': '0.9497', 'num_tokens': '1.65e+05', 'epoch': '1.68'}
+{'loss': '0.1598', 'grad_norm': '0.1762', 'learning_rate': '0.0003843', 'entropy': '0.1852', 'mean_token_accuracy': '0.9554', 'num_tokens': '1.726e+05', 'epoch': '1.76'}
+{'loss': '0.2404', 'grad_norm': '0.2541', 'learning_rate': '0.0002603', 'entropy': '0.2097', 'mean_token_accuracy': '0.9491', 'num_tokens': '1.804e+05', 'epoch': '1.84'}
+{'loss': '0.2553', 'grad_norm': '0.3458', 'learning_rate': '0.0001364', 'entropy': '0.2084', 'mean_token_accuracy': '0.9423', 'num_tokens': '1.884e+05', 'epoch': '1.92'}
+{'eval_loss': '0.2487', 'eval_runtime': '26.83', 'eval_samples_per_second': '11.18', 'eval_steps_per_second': '2.795', 'eval_entropy': '0.2148', 'eval_mean_token_accuracy': '0.9447', 'eval_num_tokens': '1.946e+05', 'epoch': '1.984'}
+{'loss': '0.2429', 'grad_norm': '0.1067', 'learning_rate': '1.24e-05', 'entropy': '0.198', 'mean_token_accuracy': '0.9486', 'num_tokens': '1.961e+05', 'epoch': '2'}
+{'eval_loss': '0.2486', 'eval_runtime': '26.69', 'eval_samples_per_second': '11.24', 'eval_steps_per_second': '2.81', 'eval_entropy': '0.2145', 'eval_mean_token_accuracy': '0.9452', 'eval_num_tokens': '1.961e+05', 'epoch': '2'}
+{'train_runtime': '645.4', 'train_samples_per_second': '3.099', 'train_steps_per_second': '0.387', 'train_loss': '0.3106', 'epoch': '2'}
+🏃 View run 20261215T184142Z-ia3-13cae46c at: http://127.0.0.1:5050/#/experiments/3/runs/dc5327015ad542ba85ad73bf065bb168
+🧪 View experiment at: http://127.0.0.1:5050/#/experiments/3
