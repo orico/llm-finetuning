@@ -9,3 +9,5 @@ Date: 2026-12-15. Status: accepted (revised the same day).
 **History.** The first version (pull request #27) deleted a run's checkpoints right after that run finished. Ori withdrew that the same day: checkpoints may be deleted "only at the end of an experiment". Under the first version, 4 finished runs lost their checkpoints (1.98 GB; recorded in their `removed.jsonl`); their trained models and results were untouched.
 
 **Cost.** After clean-up a run can no longer be continued from a mid-training state. `ftbench reproduce` reruns a run from its record, so a run can still be rebuilt.
+
+**Model files (2026-12-16).** Ori: saved models need no backup, results do. Once an experiment has ended, `ftbench clean-models <experiment>` deletes every run's model files: `weights/`, `fused/` (full-size copies for the quiz check), `domain-adapter/` and `checkpoints/`, from done, failed and cancelled runs alike. Answers (`predictions.parquet`), scores (`result.json`), records and logs stay. The size of each run's weight files is recorded in `removed.jsonl`, and the report reads it from there, so its "Saved size" column survives.

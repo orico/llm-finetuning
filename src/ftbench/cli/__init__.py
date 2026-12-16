@@ -34,6 +34,7 @@ app.command(name="reproduce")(reproduce_cmd.reproduce_command)
 app.command(name="compare")(reproduce_cmd.compare_command)
 app.command(name="report")(report_cmd.report)
 app.command(name="clean-checkpoints")(clean_cmd.clean_checkpoints)
+app.command(name="clean-models")(clean_cmd.clean_models)
 
 
 @app.callback()

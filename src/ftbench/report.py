@@ -13,8 +13,8 @@ from ftbench.cross_task import cross_task_markdown
 from ftbench.evaluation import Z_95, Scores, reparse, score
 from ftbench.runner import MissingInputError, latest_finished_run
 from ftbench.runs import RunFolder, atomic
+from ftbench.runs.cleanup import saved_weight_bytes
 from ftbench.tasks import DEFAULT_TASK, Task
-from ftbench.trainers.dispatch import weight_file_bytes
 
 BASELINE = "zero-shot"
 """Every gain is measured against the untrained model answering with the intent list."""
@@ -114,7 +114,7 @@ def markdown(rows: list[Row], task_name: str) -> str:
             change = value - base.result["forgetting"][quiz]["accuracy"] if base else 0.0
             quizzes.append(f"{value:.1%} ({change * 100:+.1f})")
         share = training.get("trainable_share")
-        size = weight_file_bytes(RunFolder(row.folder).weights_dir) if training else None
+        size = saved_weight_bytes(RunFolder(row.folder)) if training else None
         seconds = row.result.get("seconds", {}).get("train")
         lines.append(
             f"| {row.name} | {row.signal} | {row.weights} "

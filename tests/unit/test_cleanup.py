@@ -3,7 +3,12 @@ from pathlib import Path
 import pytest
 
 from ftbench.runs import RunFolder, RunState, atomic
-from ftbench.runs.cleanup import ExperimentNotEndedError, remove_experiment_checkpoints
+from ftbench.runs.cleanup import (
+    ExperimentNotEndedError,
+    remove_experiment_checkpoints,
+    remove_experiment_models,
+    saved_weight_bytes,
+)
 
 
 def run(tmp_path: Path, run_id: str, state: RunState, experiment: str = "main") -> RunFolder:
@@ -58,3 +63,47 @@ def test_nothing_is_deleted_while_the_governor_still_has_jobs_of_the_experiment(
         remove_experiment_checkpoints(tmp_path, "main", active_jobs=1)
 
     assert kept(done)
+
+
+def test_clean_models_removes_every_model_folder_of_ended_runs_and_keeps_results(
+    tmp_path: Path,
+) -> None:
+    done = run(tmp_path, "a", RunState.DONE)
+    cancelled = run(tmp_path, "b", RunState.CANCELLED)
+    (done.weights_dir / "tokenizer.json").write_bytes(b"0" * 200)
+    (done.path / "fused").mkdir()
+    (done.path / "fused" / "model.safetensors").write_bytes(b"0" * 300)
+    atomic.write_json(done.result_file, {"scores": {"accuracy": 0.5}})
+    done.predictions_file.write_bytes(b"answers")
+
+    removals = remove_experiment_models(tmp_path, "main", active_jobs=0)
+
+    assert sorted((r.run_id, r.path.name, r.bytes) for r in removals) == [
+        ("a", "checkpoints", 1000),
+        ("a", "fused", 300),
+        ("a", "weights", 700),
+        ("b", "checkpoints", 1000),
+        ("b", "weights", 500),
+    ], "cancelled runs lose their model files too"
+    for folder in (done.weights_dir, done.path / "fused", done.checkpoints_dir):
+        assert folder.is_dir() and not any(folder.iterdir())
+    assert done.result_file.exists() and done.predictions_file.exists(), "results stay"
+    assert saved_weight_bytes(done) == 500, "the weight files' size is kept for the report"
+    assert not kept(cancelled)
+
+
+def test_clean_models_refuses_while_the_experiment_is_going(tmp_path: Path) -> None:
+    done = run(tmp_path, "a", RunState.DONE)
+    run(tmp_path, "b", RunState.STOPPED)
+
+    with pytest.raises(ExperimentNotEndedError):
+        remove_experiment_models(tmp_path, "main", active_jobs=0)
+
+    assert (done.weights_dir / "model.safetensors").exists()
+
+
+def test_saved_weight_size_is_measured_while_the_files_are_there(tmp_path: Path) -> None:
+    folder = run(tmp_path, "a", RunState.DONE)
+
+    assert saved_weight_bytes(folder) == 500
+    assert saved_weight_bytes(RunFolder.create(tmp_path, "main", "untrained")) is None

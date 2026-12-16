@@ -3,7 +3,6 @@
 import random
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -11,6 +10,7 @@ import pandas as pd
 from ftbench import signals
 from ftbench.models import ModelInfo, existing_quantized_dir, local_files, parameter_count
 from ftbench.runs import RunFolder, atomic
+from ftbench.runs.folder import weight_file_bytes
 from ftbench.settings import Settings
 from ftbench.signals import Signal
 from ftbench.tasks import Example, Task
@@ -65,11 +65,6 @@ def train(request: TrainingRequest) -> dict[str, Any]:
         "learning_rate": request.settings.learning_rate,
         "weights_bytes": weight_file_bytes(request.folder.weights_dir),
     }
-
-
-def weight_file_bytes(folder: Path) -> int:
-    """Size of the weight files only (*.safetensors), not the tokenizer saved beside them."""
-    return sum(f.stat().st_size for f in folder.rglob("*.safetensors"))
 
 
 def _examples(request: TrainingRequest) -> tuple[list[Example], list[Example]]:

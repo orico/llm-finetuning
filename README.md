@@ -278,6 +278,7 @@ The Hugging Face account behind the token must have accepted the Gemma terms on 
 | `ftbench reproduce <run-id>` / `compare <a> <b>` | Rerun any job from its saved record (refused if the code changed, unless allowed and recorded), and compare two runs within their noise bands | `ftbench reproduce <run-id> --wait` | available |
 | `ftbench report <experiment.yaml>` | Results table (`reports/<experiment>.md`) and chart (`reports/figures/<experiment>.png`) from the newest finished run of each method; test scores are worked out again from each run's saved answers, and a second table tests which differences are real (traffic lights against LoRA). `--against <earlier.yaml>` also writes the two experiments side by side (`reports/<earlier>-vs-<experiment>.md`) | `ftbench report configs/experiments/main.yaml` | available |
 | `ftbench clean-checkpoints <experiment>` | Once every job of an experiment has ended, delete its finished runs' checkpoints (only needed to resume a stopped run) and print the space freed; refuses while any job of it is queued, running or stopped. Trained models, answers and results stay | `ftbench clean-checkpoints main` | available |
+| `ftbench clean-models <experiment>` | Once every job of an experiment has ended, delete all its model files (trained weights, full-size copies for the quiz check, checkpoints). Answers, scores, records and logs stay, and each deleted folder's size is recorded so the report still shows saved sizes | `ftbench clean-models sql` | available |
 
 ## Folder layout
 
