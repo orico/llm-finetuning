@@ -5,7 +5,7 @@ import time
 from ftbench.governor import supervisor
 from ftbench.governor.queue import ACTIVE_STATES, FrozenBy, JobRecord, JobState, Queue
 from ftbench.governor.supervisor import ProcessHandle
-from ftbench.runs import utc_now
+from ftbench.runs import RunFolder, RunState, utc_now
 
 
 class JobControlError(RuntimeError):
@@ -39,9 +39,12 @@ def ask_to_stop(queue: Queue, job: JobRecord) -> None:
 
 
 def cancel(queue: Queue, job: JobRecord) -> None:
-    """A queued job is cancelled at once; an active one is asked to stop and then cancelled."""
+    """A queued job is cancelled at once (its run folder too, if it started before and was
+    stopped); an active one is asked to stop and then cancelled."""
     if job.state is JobState.QUEUED:
         queue.update(job.id, state=JobState.CANCELLED, ended_at=utc_now().isoformat())
+        if job.folder is not None and RunFolder(job.folder).status() is not None:
+            RunFolder(job.folder).set_status(RunState.CANCELLED, reason="cancelled while queued")
     elif job.state in ACTIVE_STATES:
         queue.update(job.id, cancel_requested=1)
         ask_to_stop(queue, job)
