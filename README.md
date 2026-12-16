@@ -24,6 +24,29 @@ The main experiment has 15 runs: 2 baselines without training, 7 ways of choosin
 
 Progress and decisions are logged in [WORKLOG.md](WORKLOG.md); work items are GitHub issues under the "Main experiment" milestone.
 
+## How the experiment works
+
+| Step | What happens | Where |
+|---|---|---|
+| 1. Fetch | Download each dataset and the model at one fixed version, and record their file hashes | `ftbench data fetch` |
+| 2. Split | Take 1,000 training messages, 300 check messages (to pick the best copy during training) and 1,000 test messages, never overlapping; the rest are spare. Saved once, reused by every run | `data/splits/` |
+| 3. Queue | Put every method of an experiment in line; a background program, the governor, starts one at a time within the Mac's CPU, memory and disk limits | `ftbench submit`, `ftbench governor` |
+| 4. Train | Each method trains Gemma its own way (see "The methods") on the same 1,000 messages, 2 passes | One folder per run under `runs/` |
+| 5. Answer | The trained model answers the 1,000 test messages; every answer is saved | `predictions.parquet` |
+| 6. Score | Each answer is read and marked right or wrong; accuracy and its noise band | `result.json` |
+| 7. Forgetting check | The model takes two common-sense quizzes it already did fairly well on, to see whether training made it forget | `forgetting.json` |
+| 8. Compare | Every method against LoRA, message by message, with traffic lights for real differences | `ftbench report` |
+| 9. Second task | Steps 2–8 again on text-to-SQL, then the two tasks side by side | `ftbench report configs/experiments/sql.yaml --against configs/experiments/main.yaml` |
+
+## The two models
+
+| Model | Size | Role | Trained? |
+|---|---|---|---|
+| **Gemma 3 270M** (`google/gemma-3-270m-it`) | 270 million numbers | The model every method trains and every result is about | Yes, by every method |
+| **Qwen 2.5 3B** (`qwen2.5:3b`, run locally in Ollama) | 3 billion numbers | The "teacher" for one method only, distillation: it answers the 1,000 training messages, and Gemma learns from its answers instead of the true ones | Never |
+
+The teacher gave the official intent for 48.2% of the Banking77 training messages and wrote the exact query for 35.5% of the SQL training questions, which is why distillation came out weak on both tasks.
+
 ## Results: Banking77
 
 Accuracy is the share of 1,000 official Banking77 test messages sorted into the right intent; ± is the 95% noise band. "General skills" is a check for forgetting: 500 HellaSwag and 500 PIQA common-sense quiz questions, compared with the untrained model (31.4% and 67.8%). A change of up to about ±6 points there is within noise.
@@ -226,28 +249,28 @@ Every dataset suggested so far for checking the results further. Facts marked "c
 
 ## The methods, in plain English
 
-Every fine-tuning method is two separate choices: **what the model learns from** and **which of its weights (the numbers inside the model) are allowed to change**. The runs below change one choice at a time. Details and sources: [docs/methods.md](docs/methods.md).
+Every method is two choices: **what the model learns from** (the right answers, a bigger model's answers, pairs of good and bad answers, or a score) and **how much of the model may change** (every number in it, part of it, or a small add-on beside it). The training examples below use one real Banking77 training message, "Why has my new card still not come?", whose right intent is `card_arrival`; text-to-SQL works the same way with a question and a query.
 
-| # | Method | Learns from | Weights changed | In plain English | Runs with |
-|---|---|---|---|---|---|
-| 1 | Zero-shot | nothing | none | Ask the untrained model, listing the 77 possible intents in the question. The bar every method must beat | job `zero-shot` |
-| 2 | 5-example prompt | nothing | none | Same, but the question also shows 5 solved examples. Tests how far you get without any training | job `five-shot` |
-| 2b | Zero-shot on the 4-bit copy | nothing | none | The zero-shot question asked of the compressed copy that QLoRA trains on (each weight stored in 4 bits instead of 32). Shows what compression alone costs, so QLoRA can be judged against its own starting point | job `zero-shot-4bit` |
-| 3 | Full fine-tuning | right answers | all 270 million | Show the model each message with its right intent and nudge every weight towards it. Strongest, but changes the most and costs the most memory | job `full` |
-| 4 | Last layers only | right answers | the last 4 of 18 layers (~8%) | Same, but only the top of the model may change; the rest stays as Google trained it | job `last-layers` |
-| 5 | LoRA | right answers | small add-on tables (~1–3% of the size) | The original weights stay frozen; the model learns small extra tables that adjust its answers. The usual default | job `lora` |
-| 6 | QLoRA | right answers | add-on tables on a 4-bit copy | LoRA on a compressed copy of the model (each weight stored in 4 bits instead of 32), which needs far less memory | job `qlora` |
-| 7 | DoRA | right answers | add-on tables, split into size and direction | A LoRA variant that learns how much and in which direction each weight moves, separately | job `dora` |
-| 8 | IA3 | right answers | tiny scaling factors (<0.1%) | Learns one multiplier per channel that turns parts of the model up or down. Very small | job `ia3` |
-| 9 | Prompt tuning | right answers | 20 learned "virtual words" | The model is untouched; it learns 20 made-up words placed before every question that steer it | job `prompt-tuning` |
-| 10 | Distillation | answers from a bigger model | LoRA tables | A bigger model (Qwen 2.5 3B, run locally in Ollama) labels the messages, and the small model learns from its labels instead of the official ones | job `distillation` |
-| 11 | Continued pre-training, then supervised | unlabelled bank messages, then right answers | LoRA tables | First the model reads 3,000 bank messages without labels to learn the domain's language, then learns the intents | job `continued-pretraining` |
-| 12 | ORPO | right vs wrong answer pairs | LoRA tables | Learns the right intent and, in the same step, to like it more than a wrong one | job `orpo` |
-| 13 | KTO | single answers marked good or bad | LoRA tables | Learns from answers that are only marked "good" or "bad", without pairing them | job `kto` |
-| 14 | DPO | right vs its own wrong answers | LoRA tables, starting from run 5 | Takes the LoRA model, collects its mistakes, and teaches it to prefer the right intent over each mistake | job `dpo` |
-| 15 | GRPO (reinforcement learning) | a score for each try | LoRA tables, starting from run 5 | The model answers each message 4 times; tries that name the right intent get a reward of 1, and the model shifts towards them | job `grpo` |
+| # | Method | What it does, in plain English | What it trains on, for one message | Runs with |
+|---|---|---|---|---|
+| 1 | Zero-shot | No training: the untrained model is simply given the list of 77 intents and asked to pick one. The bar every method must beat | Nothing | job `zero-shot` |
+| 2 | Five examples in the question | No training: each question includes 5 solved examples to copy from | Nothing | job `five-shot` |
+| 2b | Zero-shot on the 4-bit copy | No training: the zero-shot question asked of the compressed copy QLoRA starts from (each number stored in 4 bits instead of 32), to see what compression alone costs | Nothing | job `zero-shot-4bit` |
+| 3 | Full fine-tuning | Every number inside the model is adjusted a little, using 1,000 example messages with their correct intents | The question and its right answer, `card_arrival` | job `full` |
+| 4 | Last layers only | The same, but only the model's last 4 processing stages (out of 18) may change | The question and `card_arrival` | job `last-layers` |
+| 5 | LoRA | The model is frozen, and small extra tables trained beside it nudge its answers; they hold only 1.4% as many numbers as the model. The usual first choice | The question and `card_arrival` | job `lora` |
+| 6 | QLoRA | LoRA on a compressed copy of the model that stores each number in 4 bits instead of 32, to save memory | The question and `card_arrival` | job `qlora` |
+| 7 | DoRA | A variant of LoRA that adjusts the size and the direction of the model's numbers separately | The question and `card_arrival` | job `dora` |
+| 8 | IA3 | Trains only a tiny set of dials that turn parts of the model up or down, about 47,000 numbers in all | The question and `card_arrival` | job `ia3` |
+| 9 | Prompt tuning | Trains only 20 extra input slots placed in front of every question. The model reads each slot as if it were a word, but a slot is just a list of numbers with no spelling, so no one can type it; training changes only those numbers | The question and `card_arrival` | job `prompt-tuning` |
+| 10 | Distillation | Learns from the answers of a bigger "teacher" model instead of the true intents (see "The two models") | The question and the teacher's answer, which may be wrong | job `distillation` |
+| 11 | Continued pre-training, then LoRA | The model first reads 3,000 unlabelled bank messages to get used to the topic, then learns the intents the LoRA way | First the bare messages; then the question and `card_arrival` | job `continued-pretraining` |
+| 12 | ORPO | Learns the right answers and, in the same step, to dislike a randomly chosen wrong answer | The question, preferred `card_arrival`, rejected `receiving_money` (random) | job `orpo` |
+| 13 | KTO | Is shown single answers marked only "good" or "bad", and learns to give more good ones | Two rows: `card_arrival` marked good, `receiving_money` marked bad | job `kto` |
+| 14 | DPO | Starts from the LoRA model, collects its real mistakes, and learns to prefer the right answer over each mistake | "On the card that is coming, what's the tracking info?": preferred `card_arrival`, rejected `card_delivery_estimate` (what the LoRA model actually said) | job `dpo` |
+| 15 | GRPO (reinforcement learning) | Starts from the LoRA model, tries 4 answers per message and is rewarded when one names the right intent, like learning by trial and error | Only the question; its 4 tries score 1 if right, else 0, and it moves towards the tries that beat their average | job `grpo` |
 
-Every run is checked the same way: accuracy on 1,000 official test messages (noise about ±3 points), and a forgetting check on 500 HellaSwag + 500 PIQA questions (two standard common-sense quizzes) to see whether training damaged general skills. The job names come from `configs/experiments/main.yaml`, which arrives with the first runs.
+Every run is checked the same way: accuracy on 1,000 official test messages (noise about ±3 points), and a forgetting check on 500 HellaSwag + 500 PIQA questions (two standard common-sense quizzes) to see whether training damaged general skills. The job names come from `configs/experiments/main.yaml`; `configs/experiments/sql.yaml` reuses them on text-to-SQL.
 
 ## Quick start
 
