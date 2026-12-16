@@ -1,11 +1,11 @@
 # llm-finetuneing
 
-A test bench that compares **fine-tuning methods** (ways of further training a language model on new examples) on **one small model and one task**, on an Apple-chip Mac. Only the method changes between runs, so differences in the results come from the method.
+A test bench that compares **fine-tuning methods** (ways of further training a language model on new examples) on **one small model and one task**, on an Apple-chip Mac, then checks whether the conclusions hold on a second task. Only the method changes between runs, so differences in the results come from the method.
 
 | Fixed part | Choice |
 |---|---|
 | Model | Google `gemma-3-270m-it` (270 million weights, instruction-tuned) |
-| Task | Banking77: sort a bank customer's message into one of 77 intents |
+| Task | Banking77: sort a bank customer's message into one of 77 intents. Check: text-to-SQL, write the database query that answers a question |
 | Training data | 1,000 messages, 2 passes |
 | Test | 1,000 fixed messages from the official test set |
 
@@ -20,10 +20,11 @@ The main experiment has 15 runs: 2 baselines without training, 7 ways of choosin
 | Governor (background run supervisor) | done |
 | Data, task, scoring | done |
 | The 15 runs | done; results below and in [reports/main.md](reports/main.md) |
+| The same runs on text-to-SQL | done except ORPO (skipped: it did not fit in memory); results below and in [reports/sql.md](reports/sql.md) |
 
 Progress and decisions are logged in [WORKLOG.md](WORKLOG.md); work items are GitHub issues under the "Main experiment" milestone.
 
-## Results
+## Results: Banking77
 
 Accuracy is the share of 1,000 official Banking77 test messages sorted into the right intent; ± is the 95% noise band. "General skills" is a check for forgetting: 500 HellaSwag and 500 PIQA common-sense quiz questions, compared with the untrained model (31.4% and 67.8%). A change of up to about ±6 points there is within noise.
 
@@ -111,6 +112,118 @@ Every method answered the same 1,000 test messages, so each one is compared mess
 Regenerate with `ftbench report configs/experiments/main.yaml`; the same table is in [reports/main.md](reports/main.md).
 
 
+## Results: text-to-SQL
+
+The same methods, settings and order, on a second task (decision 0010): write the SQLite query that answers a question about the tables described (`b-mc2/sql-create-context`, pinned). A query counts as right only if it matches the reference exactly after tidying (case and spacing outside quoted values). Example: tables `CREATE TABLE head (age INTEGER)`, question "How many heads of the departments are older than 56?", answer `SELECT COUNT(*) FROM head WHERE age > 56`. 1,000 test questions; ± is the 95% noise band.
+
+![Text-to-SQL results chart](reports/figures/sql.png)
+
+| Method | Accuracy | Gain over the untrained model, points | HellaSwag change | PIQA change | Share of weights trained | Saved size | Training time |
+|---|---|---|---|---|---|---|---|
+| **Full fine-tuning**¹ | **61.2% ± 3.0** | +60.5 | −2.6 | −1.8 | 100% | 1,072 MB | 16.2 min |
+| Continued pre-training, then LoRA | 61.0% ± 3.0 | +60.3 | −0.6 | −1.6 | 1.4% | 15 MB | 23.9 min |
+| LoRA | 59.9% ± 3.0 | +59.2 | −1.2 | −0.8 | 1.4% | 15 MB | 13.0 min |
+| DoRA | 59.8% ± 3.0 | +59.1 | −1.2 | −1.0 | 1.4% | 16 MB | 14.0 min |
+| DPO (on top of the LoRA run) | 59.1% ± 3.0 | +58.4 | −1.2 | −1.0 | 1.4% | 1,072 MB | 21.3 min |
+| GRPO (on top of the LoRA run) | 58.7% ± 3.1 | +58.0 | −1.4 | −0.8 | 1.4% | 1,072 MB | 7.7 min |
+| QLoRA (4-bit model, MLX) | 54.0% ± 3.1 | +53.3 | −2.0 | −4.4 | 1.4% | 15 MB | 4.8 min |
+| Last 4 layers only | 43.1% ± 3.1 | +42.4 | −0.8 | +1.0 | 8.3% | 1,072 MB | 11.9 min |
+| KTO | 34.3% ± 2.9 | +33.6 | −0.4 | +1.2 | 1.4% | 15 MB | 45.9 min |
+| IA3 | 30.3% ± 2.8 | +29.6 | −1.2 | +0.4 | 0.017% | 0.2 MB | 10.9 min |
+| Distillation (queries from `qwen2.5:3b`) | 28.4% ± 2.8 | +27.7 | −1.2 | −0.8 | 1.4% | 15 MB | 11.3 min |
+| Prompt tuning | 23.5% ± 2.6 | +22.8 | −2.4 | −5.8 | 0.005% | 0.1 MB | 12.3 min |
+| Five examples in the question | 11.8% ± 2.0 | +11.1 | 0.0 | 0.0 | — | — | — |
+| Zero-shot (no training) | 0.7% ± 0.5 | — | — | — | — | — | — |
+| Zero-shot on the 4-bit copy | 0.0% | −0.7 | −0.2 | −1.6 | — | — | — |
+| ORPO | not run² | | | | | | |
+
+¹ Full fine-tuning was stopped for memory 9 times and resumed from its checkpoints; its training time adds up all tries. Its best copy (step 248) was deleted to free disk, so it uses the last copy (step 250); their check losses differ by 0.0002. ² ORPO handles the right and the wrong answer at once; on SQL's long sequences it was stopped for memory 20 times and was skipped.
+
+**What this shows**
+
+| Finding | Evidence |
+|---|---|
+| Training is again what matters | The untrained model gets 0.7%, or 11.8% with five examples; the trained methods get 23–61% |
+| On SQL, changing more weights does not beat LoRA | Full fine-tuning 61.2% vs LoRA 59.9%: no significant difference (adjusted p = 0.96). Last 4 layers falls to 43.1% |
+| The 4-bit copy costs little here | QLoRA 54.0% vs LoRA 59.9% (on Banking77: 45.5% vs 68.2%) |
+| Very small add-ons do better on SQL than on intents, but still fail | IA3 30.3% (15.7% on Banking77), prompt tuning 23.5% (7.9%) |
+| A weak teacher still gives a weak student | `qwen2.5:3b` wrote the exact reference query for 35.5% of the training questions; distillation 28.4% |
+| Preference training on top of LoRA still adds nothing measurable | DPO 59.1%, GRPO 58.7% vs LoRA 59.9% |
+| No method damaged general skills beyond noise | Every HellaSwag and PIQA change is within ±6 points (largest: prompt tuning, PIQA −5.8) |
+
+### Which differences are real (text-to-SQL)
+
+| | Method | Accuracy | Right only with this method / only with LoRA | vs LoRA: adjusted p |
+|---|---|---|---|---|
+| 🟡 | Full fine-tuning | 61.2% | 79 / 66 | 0.96 |
+| 🟡 | Continued pre-training, then LoRA | 61.0% | 80 / 69 | 0.96 |
+| ⚪ | LoRA | 59.9% | — | — |
+| 🟡 | DoRA | 59.8% | 9 / 10 | 1 |
+| 🟡 | DPO | 59.1% | 31 / 39 | 1 |
+| 🟡 | GRPO | 58.7% | 26 / 38 | 0.84 |
+| 🔴 | QLoRA | 54.0% | 59 / 118 | < 0.001 |
+| 🔴 | Last 4 layers | 43.1% | 42 / 210 | < 0.001 |
+| 🔴 | KTO | 34.3% | 48 / 304 | < 0.001 |
+| 🔴 | IA3 | 30.3% | 26 / 322 | < 0.001 |
+| 🔴 | Distillation | 28.4% | 24 / 339 | < 0.001 |
+| 🔴 | Prompt tuning | 23.5% | 26 / 390 | < 0.001 |
+| 🔴 | Five examples | 11.8% | 11 / 492 | < 0.001 |
+| 🔴 | Zero-shot | 0.7% | 1 / 593 | < 0.001 |
+| 🔴 | Zero-shot on the 4-bit copy | 0.0% | 0 / 599 | < 0.001 |
+
+Lights and tests as for Banking77. Precision, recall and F1 are not given: every SQL query is its own answer, so there is no list of answers to average over. Regenerate with `ftbench report configs/experiments/sql.yaml`.
+
+## Do the results hold on a second task?
+
+Each method's position among the 15 run on both tasks: now on text-to-SQL, with an arrow and its position before on Banking77.
+
+| Method | Position on Text-to-SQL (on Banking77) | Text-to-SQL: accuracy | Text-to-SQL: vs lora | Banking77: accuracy | Banking77: vs lora | Same verdict? |
+|---|---|---|---|---|---|---|
+| full | 1 = (same) | 61.2% | 🟡 | 79.4% | 🟢 | **no** |
+| continued-pretraining | 2 ↑ (was 3) | 61.0% | 🟡 | 71.8% | 🟢 | **no** |
+| lora | 3 ↑ (was 6) | 59.9% | ⚪ | 68.2% | ⚪ | — |
+| dora | 4 ↑ (was 7) | 59.8% | 🟡 | 67.7% | 🟡 | yes |
+| dpo | 5 ↓ (was 4) | 59.1% | 🟡 | 69.5% | 🟡 | yes |
+| grpo | 6 ↓ (was 5) | 58.7% | 🟡 | 68.4% | 🟡 | yes |
+| qlora | 7 ↑ (was 8) | 54.0% | 🔴 | 45.5% | 🔴 | yes |
+| last-layers | 8 ↓ (was 2) | 43.1% | 🔴 | 73.7% | 🟢 | **no** |
+| kto | 9 ↑ (was 10) | 34.3% | 🔴 | 25.9% | 🔴 | yes |
+| ia3 | 10 ↑ (was 11) | 30.3% | 🔴 | 15.7% | 🔴 | yes |
+| distillation | 11 ↓ (was 9) | 28.4% | 🔴 | 44.7% | 🔴 | yes |
+| prompt-tuning | 12 ↑ (was 13) | 23.5% | 🔴 | 7.9% | 🔴 | yes |
+| five-shot | 13 ↓ (was 12) | 11.8% | 🔴 | 11.3% | 🔴 | yes |
+| zero-shot | 14 ↑ (was 15) | 0.7% | 🔴 | 1.3% | 🔴 | yes |
+| zero-shot-4bit | 15 ↓ (was 14) | 0.0% | 🔴 | 3.5% | 🔴 | yes |
+| orpo | — | not run | — | 59.2% | 🔴 | — |
+
+Same verdict against lora for 11 of 14 methods run on both tasks. Rank correlation of the 15 methods' accuracies (Spearman): +0.88 (p < 0.001, from 20,000 seeded shuffles); +1 would mean both tasks put the methods in exactly the same order.
+
+| Conclusion from Banking77 | On text-to-SQL |
+|---|---|
+| Training beats prompting by far | **Holds** |
+| LoRA, DoRA, DPO and GRPO are equal | **Holds** |
+| Very small add-ons (IA3, prompt tuning), distillation from a weak teacher, KTO and QLoRA are worse than LoRA | **Holds** |
+| No method damages general skills | **Holds** |
+| Full fine-tuning and last 4 layers beat LoRA | **Does not hold**: full fine-tuning is equal to LoRA, last 4 layers is far worse (from 2nd to 8th) |
+| Reading the field's text first beats LoRA | **Does not hold** as significant: same direction (+1.1 points), adjusted p = 0.96 |
+
+Overall the two tasks rank the methods much the same way (rank correlation +0.88, where +1 is the same order). What does not carry over is the advantage of training more weights: on writing queries, small add-on tables (LoRA) did as well as changing the whole model. Regenerate with `ftbench report configs/experiments/sql.yaml --against configs/experiments/main.yaml` ([reports/main-vs-sql.md](reports/main-vs-sql.md)).
+
+## Datasets for future evaluations
+
+Every dataset suggested so far for checking the results further. Facts marked "checked" were read from Hugging Face on 2026-12-15; the rest needs checking before use.
+
+| Dataset | Task for the model | Field | Size | Licence | State | Why |
+|---|---|---|---|---|---|---|
+| Text-to-SQL (`b-mc2/sql-create-context`, `9d80a6a118`) | Write a database query | Databases / code | 78,577 (checked) | CC BY 4.0 (checked) | **Done** (this README) | A different field and a written answer |
+| CLINC150 (`clinc/clinc_oos`, "plus", `155b9c7104`) | Sort a message into one of 150 intents, or "out of scope" | Virtual assistant, 10 areas | 23,850 (checked) | CC BY 3.0 (checked) | Candidate | Same kind of task as Banking77 with twice the intents |
+| MASSIVE (`AmazonScience/massive`, `ff6bd8e4b2`) | Sort a message into about 60 intents, many languages | Voice assistant | Not checked | CC BY 4.0 (checked) | Candidate; loading with the current `datasets` not checked | Adds other languages |
+| PubMedQA (`qiaojin/PubMedQA`, `9001f2853f`) | Answer yes, no or maybe about a medical abstract | Medicine | 1,000 labelled by people; 211,269 by a program (checked) | MIT (checked) | Candidate, limited | Too few human labels for 1,000 training and 1,000 test questions |
+| Spider (`xlangai/spider`, `0c350918f3`) | Write a database query, checked by running it on real databases | Databases / code | 8,034 (checked) | CC BY-SA 4.0 (checked) | Candidate | The authoritative SQL benchmark; would remove exact match's strictness |
+| WikiSQL (`Salesforce/wikisql`) | Write a query for one table | Databases / code | Not readable through the dataset viewer (checked) | Unknown (checked) | Doubtful | May need a loading script the current `datasets` no longer runs |
+| HWU64 | Sort a message into 64 intents | Home assistant | — | — | The Hugging Face address tried does not exist (checked) | Needs another source |
+| GSM8K (`openai/gsm8k`, `740312add8`) | Solve school maths word problems | Maths | 8,792 (checked) | MIT (checked) | Not recommended for this model | Expected near 0% for a 270-million-weight model |
+
 ## The methods, in plain English
 
 Every fine-tuning method is two separate choices: **what the model learns from** and **which of its weights (the numbers inside the model) are allowed to change**. The runs below change one choice at a time. Details and sources: [docs/methods.md](docs/methods.md).
@@ -163,7 +276,7 @@ The Hugging Face account behind the token must have accepted the Gemma terms on 
 | `ftbench governor start/stop/status/pause/resume` | Control the governor, the background program that starts jobs within the Mac's limits (whole-Mac CPU under 80%, memory, disk) | `ftbench governor start` | available |
 | `ftbench status`, `logs`, `freeze`, `thaw`, `cancel` | Watch and control jobs by their number in `ftbench status` (or `all`) | `ftbench logs 3 --follow` | available |
 | `ftbench reproduce <run-id>` / `compare <a> <b>` | Rerun any job from its saved record (refused if the code changed, unless allowed and recorded), and compare two runs within their noise bands | `ftbench reproduce <run-id> --wait` | available |
-| `ftbench report <experiment.yaml>` | Results table (`reports/<experiment>.md`) and chart (`reports/figures/<experiment>.png`) from the newest finished run of each method; test scores are worked out again from each run's saved answers, and a second table tests which differences are real (traffic lights against LoRA) | `ftbench report configs/experiments/main.yaml` | available |
+| `ftbench report <experiment.yaml>` | Results table (`reports/<experiment>.md`) and chart (`reports/figures/<experiment>.png`) from the newest finished run of each method; test scores are worked out again from each run's saved answers, and a second table tests which differences are real (traffic lights against LoRA). `--against <earlier.yaml>` also writes the two experiments side by side (`reports/<earlier>-vs-<experiment>.md`) | `ftbench report configs/experiments/main.yaml` | available |
 | `ftbench clean-checkpoints <experiment>` | Once every job of an experiment has ended, delete its finished runs' checkpoints (only needed to resume a stopped run) and print the space freed; refuses while any job of it is queued, running or stopped. Trained models, answers and results stay | `ftbench clean-checkpoints main` | available |
 
 ## Folder layout

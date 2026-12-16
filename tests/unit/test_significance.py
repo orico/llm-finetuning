@@ -2,7 +2,7 @@ from collections.abc import Callable, Sequence
 
 import pytest
 
-from ftbench.significance import holm, mcnemar_exact, paired_bootstrap
+from ftbench.significance import holm, mcnemar_exact, paired_bootstrap, spearman
 
 
 def test_mcnemar_counts_only_the_messages_the_two_methods_disagree_on() -> None:
@@ -52,3 +52,19 @@ def test_holm_raises_each_p_value_by_its_rank_and_keeps_the_order() -> None:
     adjusted = holm({"a": 0.01, "b": 0.04, "c": 0.03})
 
     assert adjusted == pytest.approx({"a": 0.03, "c": 0.06, "b": 0.06})
+
+
+def test_spearman_is_one_for_the_same_order_and_minus_one_for_the_reverse() -> None:
+    same = spearman([1, 2, 3, 4, 5, 6], [10, 20, 30, 40, 50, 60], shuffles=2000, seed=0)
+    reverse = spearman([1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1], shuffles=2000, seed=0)
+
+    assert same.rho == pytest.approx(1.0) and same.p_value < 0.01
+    assert reverse.rho == pytest.approx(-1.0)
+
+
+def test_spearman_handles_ties_and_finds_no_link_in_unrelated_orders() -> None:
+    tied = spearman([1, 1, 2, 3], [5, 5, 6, 7], shuffles=500, seed=0)
+    unrelated = spearman([1, 2, 3, 4, 5, 6, 7, 8], [3, 8, 1, 6, 2, 7, 4, 5], shuffles=2000, seed=0)
+
+    assert tied.rho == pytest.approx(1.0)
+    assert unrelated.p_value > 0.05

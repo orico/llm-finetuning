@@ -87,6 +87,26 @@ Produced by `ftbench report configs/experiments/main.yaml` on 2026-12-15; the fu
 |---|---|
 | Measuring whether two GPU jobs at once finish sooner than one after another | Other agents' programs left 6.8–14.0 GB of the 24 GB free while the runs went, and a single run already needs about 4 GB plus the 2.5 GB floor; two at once would have been stopped for memory. `max_gpu_jobs` stays 1 |
 
+## Second task: text-to-SQL (decision 0010)
+
+The main experiment's jobs, unchanged, on `b-mc2/sql-create-context` (`configs/experiments/sql.yaml`, `jobs_from: main.yaml`). Runs on 2026-12-15 and 16; results in the README ("Results: text-to-SQL", "Do the results hold on a second task?"), [reports/sql.md](../reports/sql.md) and [reports/main-vs-sql.md](../reports/main-vs-sql.md).
+
+| Item | Value | How measured |
+|---|---|---|
+| Methods run | 15 of 16; ORPO skipped | Governor queue |
+| Best | Full fine-tuning 61.2%, continued pre-training 61.0%, LoRA 59.9%: no significant difference | McNemar's exact test, Holm-adjusted |
+| Same verdict against LoRA as on Banking77 | 11 of 14 methods | `ftbench report --against` |
+| Rank correlation of the methods' accuracies across the two tasks | +0.88 (p < 0.001) | Spearman, 20,000 seeded shuffles |
+| SQL training time against Banking77's, same method | 1.75 to 4.7 times longer | Run records |
+
+**What happened during the runs**
+
+| Event | Effect | What was done |
+|---|---|---|
+| Full fine-tuning was stopped for memory 9 times | Each stop saved a 3 GB checkpoint; with every checkpoint kept, the disk fell to 6.6 GB free and the governor (correctly) started nothing | Ori deleted all but the newest checkpoint. The best copy (step 248) went with them, so the run kept its last copy (step 250); check losses 0.13091 and 0.13108 |
+| ORPO was stopped for memory 20 times | It handles the right and the wrong answer together, and on SQL's long sequences its memory spike crossed the governor's floor even with 12 GB free | Skipped at Ori's request; its folder is kept and its job cancelled |
+| The SQL experiment file listed `zero-shot-4bit` before `quantize`, which it needs | Submitting failed | The queue now orders each submission so dependencies come first (pull request #32) |
+
 ## Optional suggestions
 
 | # | Suggestion | Runs |

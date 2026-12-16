@@ -2,6 +2,37 @@
 
 Newest entry first. Each entry: what changed, numbers measured, decisions, open problems.
 
+## 2026-12-15 and 16 — the text-to-SQL check
+
+**Changed** (pull requests #27–#32 and this one)
+
+| Item | State |
+|---|---|
+| Checkpoints deleted only when a whole experiment has ended (`ftbench clean-checkpoints`), after per-run deletion was withdrawn | Built (#27, then #30) |
+| The task is replaceable: a registry, and the task sets lengths, batch, right and wrong answers | Built (#28); Banking77 numbers unchanged |
+| Text-to-SQL task, pinned data, grouped splits | Built (#29) |
+| `sql.yaml` reuses the main jobs; batch accumulation (SQL 4 x 2) | Built (#31) |
+| The queue puts dependencies first within a submission | Fixed (#32) |
+| Cross-task report with position changes and rank correlation | Built |
+| README: text-to-SQL results, "Do the results hold?", datasets for future evaluations | Done |
+
+**Measured**
+
+| Fact | Value | How |
+|---|---|---|
+| All 78,577 reference queries match themselves after reading | Yes (28 did not until `;` inside quotes was handled) | Pinned file |
+| Full fine-tuning on SQL, 8 per pass vs 4 x 2 | GPU allocation 12.2 GB vs 9.5 GB | Scratch measurement |
+| Training on the CPU, 4 threads, LoRA | 1.34 s per step, about half the GPU's speed | Scratch measurement |
+| Text-to-SQL results | Best 61.2% (full), LoRA 59.9%; rank correlation with Banking77 +0.88 | `ftbench report --against` |
+
+**Problems**
+
+| Problem | Fix or state |
+|---|---|
+| Full fine-tuning's checkpoints (13 x 3 GB) filled the disk | Ori deleted all but the newest; I had not checked that the best one (step 248) was among them. Rule saved: no delete advice without checking every reader of the files |
+| ORPO did not fit in memory on SQL | Skipped (Ori) |
+| A run stopped many times keeps every checkpoint it saves | Open: keep only the newest few while a run may resume |
+
 ## 2026-12-15 — the 4-bit baseline
 
 **Changed** (pull request #23 and this one, issue #22)
