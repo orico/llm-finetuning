@@ -83,3 +83,53 @@ def holm(p_values: Mapping[str, float]) -> dict[str, float]:
         running = max(running, min(1.0, (len(ordered) - rank) * p_values[name]))
         adjusted[name] = running
     return adjusted
+
+
+@dataclass(frozen=True)
+class RankCorrelation:
+    """Spearman's rank correlation: +1 when two lists put the items in the same order,
+    0 when the orders are unrelated, -1 when one order is the reverse of the other."""
+
+    rho: float
+    p_value: float
+    """Two-sided, from shuffling one list ``shuffles`` times (seeded); 0.0 means less than
+    1 / shuffles."""
+
+
+def _ranks(values: Sequence[float]) -> list[float]:
+    """Rank 1 for the smallest; tied values share the average of their ranks."""
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    ranks = [0.0] * len(values)
+    start = 0
+    while start < len(order):
+        end = start
+        while end + 1 < len(order) and values[order[end + 1]] == values[order[start]]:
+            end += 1
+        for k in range(start, end + 1):
+            ranks[order[k]] = (start + end) / 2 + 1
+        start = end + 1
+    return ranks
+
+
+def _pearson(x: Sequence[float], y: Sequence[float]) -> float:
+    mx, my = sum(x) / len(x), sum(y) / len(y)
+    sxy = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True))
+    sxx = sum((a - mx) ** 2 for a in x)
+    syy = sum((b - my) ** 2 for b in y)
+    return sxy / math.sqrt(sxx * syy)
+
+
+def spearman(
+    x: Sequence[float], y: Sequence[float], *, shuffles: int, seed: int
+) -> RankCorrelation:
+    """How alike the orders of two score lists are (same items, same positions)."""
+    rx, ry = _ranks(x), _ranks(y)
+    rho = _pearson(rx, ry)
+    rng = random.Random(seed)
+    shuffled = list(ry)
+    at_least = 0
+    for _ in range(shuffles):
+        rng.shuffle(shuffled)
+        if abs(_pearson(rx, shuffled)) >= abs(rho) - 1e-12:
+            at_least += 1
+    return RankCorrelation(rho, at_least / shuffles)

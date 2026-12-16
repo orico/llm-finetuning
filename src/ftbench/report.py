@@ -9,6 +9,7 @@ import pandas as pd
 
 from ftbench.comparison import format_score, significance_markdown
 from ftbench.config import load_experiment
+from ftbench.cross_task import cross_task_markdown
 from ftbench.evaluation import Z_95, Scores, reparse, score
 from ftbench.runner import MissingInputError, latest_finished_run
 from ftbench.runs import RunFolder, atomic
@@ -221,3 +222,27 @@ def build_report(
     )
     chart(rows, figure, task.display_name)
     return table, figure
+
+
+def build_cross_report(
+    runs_dir: Path,
+    out_dir: Path,
+    before: tuple[Path, Task],
+    after: tuple[Path, Task],
+) -> Path:
+    """Write ``<before>-vs-<after>.md``: the same methods on two tasks (``cross_task``)."""
+    (before_file, before_task), (after_file, after_task) = before, after
+    names = [load_experiment(f)[0].experiment for f in (before_file, after_file)]
+    path = out_dir / f"{names[0]}-vs-{names[1]}.md"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    atomic.write_text(
+        path,
+        f"# Do the results hold? {before_task.display_name} and {after_task.display_name}\n\n"
+        + cross_task_markdown(
+            before_task.display_name,
+            latest_results(runs_dir, before_file, before_task),
+            after_task.display_name,
+            latest_results(runs_dir, after_file, after_task),
+        ),
+    )
+    return path
